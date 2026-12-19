@@ -331,10 +331,119 @@ describe("company line above the role line", () => {
     const resume = parseResumeText(text);
     const entries = resume.sections[0].blocks.filter((b) => b.type === "entry");
     expect(entries).toHaveLength(2);
-    const [a, b] = entries as { organization?: string; bullets: unknown[] }[];
-    expect(a.organization).toBe("PT Bank Negara Indonesia (Central Jakarta)");
+    const [a, b] = entries as { organization?: string; location?: string; bullets: unknown[] }[];
+    expect(a.organization).toBe("PT Bank Negara Indonesia");
+    expect(a.location).toBe("Central Jakarta");
     expect(a.bullets).toHaveLength(1);
-    expect(b.organization).toBe("PT SHARP Electronics Indonesia (Karawang, West Java)");
+    expect(b.organization).toBe("PT SHARP Electronics Indonesia");
+    expect(b.location).toBe("Karawang, West Java");
     expect(resume.sections[0].blocks.some((x) => x.type === "paragraph")).toBe(false);
+  });
+});
+
+describe("non-standard headings, company/location lines, and undated research projects", () => {
+  it("maps non-standard ALL CAPS headings to canonical kinds while preserving original titles", () => {
+    expect(getCanonicalSection("EDUCATION LEVEL")).toBe("education");
+    expect(getCanonicalSection("EDUCATION BACKGROUND")).toBe("education");
+    expect(getCanonicalSection("PENDIDIKAN")).toBe("education");
+    expect(getCanonicalSection("WORK HISTORY")).toBe("experience");
+    expect(getCanonicalSection("PROFESSIONAL EXPERIENCE")).toBe("experience");
+    expect(getCanonicalSection("PENGALAMAN KERJA")).toBe("experience");
+    expect(getCanonicalSection("KEAHLIAN")).toBe("skills");
+    expect(getCanonicalSection("PROYEK")).toBe("projects");
+    expect(getCanonicalSection("RESEARCH PROJECT")).toBe("projects");
+    expect(getCanonicalSection("ORGANIZATION")).toBe("organisations");
+    expect(getCanonicalSection("COMMITTEE")).toBe("organisations");
+    expect(getCanonicalSection("AWARDS")).toBe("achievements");
+    expect(getCanonicalSection("PUBLICATIONS")).toBe("publications");
+    expect(getCanonicalSection("SKILLS, ACHIEVEMENTS & OTHER EXPERIENCE")).toBe("skills");
+  });
+
+  it("extracts organization + location above/below title and parses undated research project entries", () => {
+    const raw = readImportFixture("cv-company-loc-projects.txt");
+    const { resume, warnings } = parseResumeTextWithWarnings(raw, {
+      resumeName: "synthetic-company-loc",
+    });
+
+    expect(resume.sections.map((s) => s.title)).toEqual([
+      "Work History",
+      "EDUCATION BACKGROUND",
+      "RESEARCH PROJECT",
+      "ORGANIZATION",
+      "COMMITTEE",
+      "Skills, Achievements & Other Experience",
+    ]);
+
+    const work = resume.sections[0];
+    expect(work.blocks).toHaveLength(3);
+    expect(work.blocks[0]).toMatchObject({
+      type: "entry",
+      title: "IT Governance (Project Manager Intern) - Magang Nasional",
+      organization: "PT Bank Nusantara Jaya",
+      location: "Central Jakarta",
+      start: "2025-09",
+      current: true,
+    });
+    expect(work.blocks[1]).toMatchObject({
+      type: "entry",
+      title: "Automation Engineering Intern",
+      organization: "PT Cahaya Manufaktur Indonesia",
+      location: "Karawang, West Java",
+      start: "2025-01",
+      end: "2025-04",
+    });
+    expect(work.blocks[2]).toMatchObject({
+      type: "entry",
+      title: "Software Engineer Intern",
+      organization: "PT Samudera Digital",
+      location: "Surabaya, East Java",
+      start: "2024-07",
+      end: "2024-10",
+    });
+
+    const projects = resume.sections[2];
+    expect(projects.blocks).toHaveLength(2);
+    expect(projects.blocks[0]).toMatchObject({
+      type: "entry",
+      title: "Smart Grid Load Forecasting System",
+      start: "",
+      end: "",
+    });
+    if (projects.blocks[0].type === "entry") {
+      expect(projects.blocks[0].bullets).toHaveLength(2);
+    }
+    expect(projects.blocks[1]).toMatchObject({
+      type: "entry",
+      title: "Automated Greenhouse Climate Controller",
+    });
+    if (projects.blocks[1].type === "entry") {
+      expect(projects.blocks[1].bullets).toHaveLength(2);
+    }
+
+    const org = resume.sections[3];
+    expect(org.blocks[0]).toMatchObject({
+      type: "entry",
+      title: "Himpunan Mahasiswa Elektro (HME)",
+      subtitle: "Head of Media Division",
+    });
+
+    const committee = resume.sections[4];
+    expect(committee.blocks[0]).toMatchObject({
+      type: "entry",
+      title: "Tech Innovation Expo 2024",
+      subtitle: "Logistics Coordinator",
+    });
+
+    const skills = resume.sections[5];
+    expect(skills.blocks.every((b) => b.type === "labeledLine")).toBe(true);
+    expect(skills.blocks[0]).toMatchObject({
+      type: "labeledLine",
+      label: "Programming Languages",
+      value: "TypeScript, Python, C++, SQL, and Go.",
+    });
+
+    expect(warnings.some((w) => w.kind === "paragraph_in_entry_section")).toBe(false);
+    expect(warnings.some((w) => w.kind === "unknown_section")).toBe(false);
+    expect(warnings.some((w) => w.kind === "undated_entry")).toBe(true);
   });
 });

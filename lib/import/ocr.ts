@@ -269,6 +269,30 @@ export function postProcessOcrText(rawText: string): string {
   return dateFixed.join("\n").trim();
 }
 
+/**
+ * Join multi-page OCR/PDF text sequentially without breaking entries or hyphenated words
+ * across page boundaries.
+ */
+export function joinOcrPages(pages: Array<{ pageNumber: number; text: string }>): string {
+  const ordered = [...pages]
+    .sort((a, b) => a.pageNumber - b.pageNumber)
+    .map((p) => p.text.trim())
+    .filter((t) => t.length > 0);
+
+  if (ordered.length === 0) return "";
+
+  let combined = ordered[0];
+  for (let i = 1; i < ordered.length; i++) {
+    const next = ordered[i];
+    if (/[A-Za-z]-$/.test(combined) && /^[a-z]/.test(next)) {
+      combined = `${combined.slice(0, -1)}${next}`;
+    } else {
+      combined = `${combined}\n${next}`;
+    }
+  }
+  return combined;
+}
+
 export type CreateOcrWorkerFn = (
   langs: string,
   onStatus?: (status: string, progress: number) => void
@@ -500,10 +524,7 @@ export async function ocrPdfPages(
     }
 
     return {
-      text: pages
-        .map((p) => p.text)
-        .filter((t) => t.length > 0)
-        .join("\n\n"),
+      text: joinOcrPages(pages),
       pages,
     };
   } finally {

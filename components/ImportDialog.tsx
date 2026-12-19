@@ -13,7 +13,7 @@ import type { Block, EntryBlock, Resume } from "@/lib/schema/resume";
 import { createId } from "@/lib/schema/templates";
 import { useResumeStore } from "@/lib/store/resume-store";
 import { extractPdfText } from "@/lib/import/pdf-text";
-import { ocrImage, ocrPdfPages } from "@/lib/import/ocr";
+import { joinOcrPages, ocrImage, ocrPdfPages } from "@/lib/import/ocr";
 import { extractDocxText } from "@/lib/import/docx-text";
 import {
   parseResumeTextWithWarnings,
@@ -236,10 +236,12 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
 
           if (pdfRes.hasAnyText) {
             const ocrByPage = new Map(ocrRes.pages.map((p) => [p.pageNumber, p.text]));
-            extractedText = pdfRes.pages
-              .map((p) => (p.hasText ? p.text : ocrByPage.get(p.pageNumber) ?? ""))
-              .filter((t) => t.trim().length > 0)
-              .join("\n\n");
+            extractedText = joinOcrPages(
+              pdfRes.pages.map((p) => ({
+                pageNumber: p.pageNumber,
+                text: p.hasText ? p.text : ocrByPage.get(p.pageNumber) ?? "",
+              }))
+            );
           } else {
             extractedText = ocrRes.text;
           }

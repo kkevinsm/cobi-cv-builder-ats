@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   computeOcrRenderScale,
   DEFAULT_OCR_SCALE,
+  joinOcrPages,
   MAX_OCR_CANVAS_SIDE,
   postProcessOcrText,
   preprocessImageData,
 } from "@/lib/import/ocr";
+import { parseResumeTextWithWarnings } from "@/lib/import/heuristic-parser";
 
 describe("OCR pixel preprocessing", () => {
   it("converts grayscale/low-contrast pixels to binarized 0/255 output", () => {
@@ -119,5 +121,56 @@ describe("postProcessOcrText bullet glyphs", () => {
     const out = postProcessOcrText("¢ Integrated 22 PLCs and HMIs across workstations\n= Supported field technicians in calibration");
     expect(out).toContain("• Integrated 22 PLCs");
     expect(out).toContain("• Supported field technicians");
+  });
+});
+
+describe("Multi-page OCR joining", () => {
+  it("orders pages sequentially, skips empty pages, and joins hyphenated words across page breaks", () => {
+    const merged = joinOcrPages([
+      { pageNumber: 3, text: "service architecture across teams." },
+      { pageNumber: 2, text: "   " },
+      { pageNumber: 1, text: "Designed a scalable micro-" },
+    ]);
+
+    expect(merged).toBe("Designed a scalable microservice architecture across teams.");
+  });
+
+  it("keeps an entry and its subtitle/bullets intact across a page boundary", () => {
+    const merged = joinOcrPages([
+      {
+        pageNumber: 1,
+        text: [
+          "Rina Wijaya",
+          "rina@example.com",
+          "",
+          "WORK EXPERIENCE",
+          "Backend Engineer, PT Mega Data Jan 2024 - Present",
+        ].join("\n"),
+      },
+      {
+        pageNumber: 2,
+        text: [
+          "Platform Team | Jakarta, Indonesia",
+          "• Built distributed job queues with Redis and Go.",
+          "• Reduced API p95 latency by 40%.",
+          "EDUCATION",
+          "B.Sc. in Informatics, ITB 2019 - 2023",
+        ].join("\n"),
+      },
+    ]);
+
+    const { resume } = parseResumeTextWithWarnings(merged, { fromOcr: true });
+    expect(resume.sections.map((s) => s.title)).toEqual(["Work Experience", "Education"]);
+    const expEntry = resume.sections[0].blocks[0];
+    expect(expEntry).toMatchObject({
+      type: "entry",
+      title: "Backend Engineer",
+      organization: "PT Mega Data",
+      subtitle: "Platform Team",
+      location: "Jakarta, Indonesia",
+    });
+    if (expEntry.type === "entry") {
+      expect(expEntry.bullets).toHaveLength(2);
+    }
   });
 });

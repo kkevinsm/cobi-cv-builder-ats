@@ -257,7 +257,7 @@ export function getCanonicalSection(title: string): CanonicalSectionKind | null 
     .map((s) => s.trim())
     .filter(Boolean);
 
-  for (const segment of [key, ...segments]) {
+  for (const segment of [...segments, key]) {
     for (const { kind, pattern } of CANONICAL_SECTION_KEYWORDS) {
       if (pattern.test(segment)) {
         return kind;
@@ -446,6 +446,7 @@ export function detectSectionHeading(
     stripped.length <= 60 &&
     words.length >= 1 &&
     words.length <= 7 &&
+    !/[.!?;]/.test(stripped) &&
     !parseDateRange(stripped) &&
     !LABELED_LINE_REGEX.test(trimmed)
   ) {
@@ -483,7 +484,7 @@ function looksLikeLocation(segment: string): boolean {
   if (/^https?:\/\//i.test(trimmed)) return false;
   if (/\d{5,}/.test(trimmed)) return false;
   if (/^[A-Za-z\s.'-]+,\s*[A-Za-z\s.'-]+$/.test(trimmed)) return true;
-  return /\b(indonesia|jakarta|surabaya|bandung|yogyakarta|jogja|semarang|medan|bali|malang|singapore|remote)\b/i.test(
+  return /\b(indonesia|jakarta|surabaya|bandung|yogyakarta|jogja|semarang|medan|bali|malang|bekasi|tangerang|depok|bogor|makassar|palembang|balikpapan|batam|solo|surakarta|denpasar|cirebon|karawang|gresik|sidoarjo|singapore|remote)\b/i.test(
     trimmed
   );
 }
@@ -665,6 +666,76 @@ type ParseSectionBlocksResult = {
 };
 
 const ORG_CONNECTORS = new Set(["of", "and", "&", "dan", "di", "for", "the", "by", "-"]);
+const PROJECT_TITLE_CONNECTORS = new Set([
+  "of",
+  "and",
+  "&",
+  "dan",
+  "di",
+  "for",
+  "the",
+  "by",
+  "in",
+  "on",
+  "to",
+  "with",
+  "using",
+  "via",
+  "based",
+  "a",
+  "an",
+  "pada",
+  "untuk",
+  "dengan",
+  "-",
+]);
+const ACTION_VERB_PREFIX_REGEX =
+  /^(developed|designed|implemented|built|created|led|managed|executed|analyzed|analysed|engineered|integrated|established|collaborated|aligned|coordinated|governed|supported|contributed|served|produced|researched|architected|merancang|membangun|mengembangkan|mengelola|membuat)\b/i;
+
+/** Split trailing "(Location)" from an organization string when the parenthetical looks like a location. */
+function extractOrgAndLocation(rawOrg: string): { organization: string; location?: string } {
+  const trimmed = rawOrg.trim();
+  const match = /^(.+?)\s*\(([^()]+)\)\s*$/.exec(trimmed);
+  if (match) {
+    const orgPart = match[1].trim();
+    const parenPart = match[2].trim();
+    if (orgPart && looksLikeLocation(parenPart)) {
+      return { organization: orgPart, location: parenPart };
+    }
+  }
+  return { organization: trimmed };
+}
+
+function looksLikeProjectTitle(line: string): boolean {
+  const t = line.trim();
+  if (!t || t.length > 120 || /[.;:!?]$/.test(t)) return false;
+  if (BULLET_PREFIX_REGEX.test(t)) return false;
+  if (parseDateRange(t, true)) return false;
+  if (isLikelyLabeledLine(t)) return false;
+  if (/^[a-z(]/.test(t)) return false;
+  if (ACTION_VERB_PREFIX_REGEX.test(t)) return false;
+  const words = t.split(/\s+/).filter(Boolean);
+  if (words.length < 2 || words.length > 16) return false;
+  const key = normalizeHeadingKey(t);
+  if (key in KNOWN_SECTION_TITLES) return false;
+  return words.every(
+    (w) => /^[A-Z0-9(&]/.test(w) || PROJECT_TITLE_CONNECTORS.has(w.toLowerCase())
+  );
+}
+
+function isUndatedProjectStart(lines: string[], index: number): string | null {
+  const line = lines[index].trim();
+  if (!looksLikeProjectTitle(line)) return null;
+
+  const next1 = findNextNonEmpty(lines, index + 1);
+  if (!next1 || next1.index - index > 2) return null;
+  if (looksLikeProjectTitle(next1.text)) return null;
+  if (!BULLET_PREFIX_REGEX.test(next1.text) && !looksLikeDescriptionLine(next1.text)) {
+    return null;
+  }
+
+  return line;
+}
 
 /** Title-case, short, no sentence end: e.g. "PT Bank Negara Indonesia (Central Jakarta)". */
 function looksLikeOrgLine(text: string): boolean {
@@ -767,11 +838,13 @@ function parseSectionBlocks(
         if (prev && (prev.type === "paragraph" || prev.type === "subheading")) {
           blocks.pop();
           const { title, organization } = splitTitleAndOrg(prev.text);
+          const parsedOrg = organization ? extractOrgAndLocation(organization) : undefined;
           const entry: EntryBlock = {
             id: createId("blk"),
             type: "entry",
             title,
-            ...(organization ? { organization } : {}),
+            ...(parsedOrg?.organization ? { organization: parsedOrg.organization } : {}),
+            ...(parsedOrg?.location ? { location: parsedOrg.location } : {}),
             start: trailingDate.start ?? "",
             end: trailingDate.end ?? "",
             current: trailingDate.current,
@@ -787,14 +860,24 @@ function parseSectionBlocks(
           continue;
         }
       } else {
-        const split = splitTitleAndOrg(leftText);
-        const title = split.title;
-        const organization = split.organization ?? takeOrgLine();
+        const reclaimedOrg = takeOrgLine();
+        let title: string;
+        let rawOrg: string | undefined;
+        if (reclaimedOrg) {
+          title = leftText;
+          rawOrg = reclaimedOrg;
+        } else {
+          const split = splitTitleAndOrg(leftText);
+          title = split.title;
+          rawOrg = split.organization;
+        }
+        const parsedOrg = rawOrg ? extractOrgAndLocation(rawOrg) : undefined;
         const entry: EntryBlock = {
           id: createId("blk"),
           type: "entry",
           title,
-          ...(organization ? { organization } : {}),
+          ...(parsedOrg?.organization ? { organization: parsedOrg.organization } : {}),
+          ...(parsedOrg?.location ? { location: parsedOrg.location } : {}),
           start: trailingDate.start ?? "",
           end: trailingDate.end ?? "",
           current: trailingDate.current,
@@ -826,6 +909,17 @@ function parseSectionBlocks(
         if (sub) currentEntry.subtitle = sub;
         if (loc) currentEntry.location = loc;
         continue;
+      }
+      if (!currentEntry.organization) {
+        const parsedOrg = extractOrgAndLocation(line);
+        const hasCompanyPrefix = /^(?:PT|CV|UD|PD|Perum|Yayasan)\s+/i.test(line);
+        if (parsedOrg.location || (hasCompanyPrefix && looksLikeOrgLine(line))) {
+          currentEntry.organization = parsedOrg.organization;
+          if (parsedOrg.location && !currentEntry.location) {
+            currentEntry.location = parsedOrg.location;
+          }
+          continue;
+        }
       }
       if (looksLikeLocation(line)) {
         currentEntry.location = line;
@@ -869,11 +963,13 @@ function parseSectionBlocks(
       const undated = isUndatedEntryStart(lines, i);
       if (undated) {
         const { title, organization } = splitTitleAndOrg(undated.titleLine);
+        const parsedOrg = organization ? extractOrgAndLocation(organization) : undefined;
         const entry: EntryBlock = {
           id: createId("blk"),
           type: "entry",
           title,
-          ...(organization ? { organization } : {}),
+          ...(parsedOrg?.organization ? { organization: parsedOrg.organization } : {}),
+          ...(parsedOrg?.location ? { location: parsedOrg.location } : {}),
           subtitle: undated.roleLine,
           start: "",
           end: "",
@@ -884,6 +980,26 @@ function parseSectionBlocks(
         currentEntry = entry;
         expectingSubtitle = false;
         i = undated.roleIndex;
+        continue;
+      }
+    }
+
+    // 5c. Undated project entry (title + description/bullet without a separate role line)
+    if (canonicalKind === "projects") {
+      const projectTitle = isUndatedProjectStart(lines, i);
+      if (projectTitle) {
+        const entry: EntryBlock = {
+          id: createId("blk"),
+          type: "entry",
+          title: projectTitle,
+          start: "",
+          end: "",
+          current: false,
+          bullets: [],
+        };
+        blocks.push(entry);
+        currentEntry = entry;
+        expectingSubtitle = false;
         continue;
       }
     }
@@ -901,7 +1017,20 @@ function parseSectionBlocks(
       continue;
     }
 
-    // 6b. Fallback to paragraph (do not invent structure)
+    // 6b. Wrapped continuation of an incomplete labeledLine (e.g. trailing comma or unclosed quote)
+    const lastBlock = blocks[blocks.length - 1];
+    if (lastBlock && lastBlock.type === "labeledLine") {
+      const val = lastBlock.value;
+      const hasTrailingSep = /[,(\-–—]$/.test(val);
+      const unclosedCurlyQuote = (val.match(/“/g)?.length ?? 0) > (val.match(/”/g)?.length ?? 0);
+      const unclosedStraightQuote = (val.match(/"/g)?.length ?? 0) % 2 === 1;
+      if (hasTrailingSep || unclosedCurlyQuote || unclosedStraightQuote) {
+        lastBlock.value = `${val} ${line}`.trim();
+        continue;
+      }
+    }
+
+    // 6c. Fallback to paragraph (do not invent structure)
     currentEntry = null;
     expectingSubtitle = false;
     appendParagraph(line);

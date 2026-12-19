@@ -1,0 +1,44 @@
+Bagas Ramadhan
++62 813-5555-0199 | bagas.ramadhan@example.com | linkedin.com/in/bagas-ramadhan
+Bandung, Indonesia
+
+WORK HISTORY
+PT Bank Nusantara Jaya (Central Jakarta)
+IT Governance (Project Manager Intern) - Magang Nasional Sep 2025 - Present
+Coordinated weekly release schedules across 3 engineering squads using Jira.
+Validated API integration checklists ahead of production deployments.
+PT Cahaya Manufaktur Indonesia (Karawang, West Java)
+Automation Engineering Intern Jan 2025 - Apr 2025
+Built telemetry dashboards for assembly line sensors using Node-RED and SQL.
+Software Engineer Intern Jul 2024 - Oct 2024
+PT Samudera Digital (Surabaya, East Java)
+Implemented automated end-to-end test suites for internal web portals.
+
+EDUCATION BACKGROUND
+Institut Teknologi Bandung Jul 2021 - Aug 2025
+B.Sc. in Electrical Engineering, GPA 3.75/4.00
+
+RESEARCH PROJECT
+Smart Grid Load Forecasting System
+Designed a time-series forecasting pipeline to predict peak substation demand with 94% accuracy.
+Built a real-time monitoring dashboard using React and PostgreSQL.
+Automated Greenhouse Climate Controller
+Engineered an IoT sensor network for humidity and temperature regulation across 4 test zones.
+Reduced manual irrigation overhead by 30% through closed-loop PID control.
+
+ORGANIZATION
+Himpunan Mahasiswa Elektro (HME) Oct 2022 - Oct 2023
+Head of Media Division
+Managed monthly technical newsletters and campus event coverage.
+
+COMMITTEE
+Tech Innovation Expo 2024
+Logistics Coordinator
+Coordinated venue setup and AV equipment for 800+ attendees.
+
+SKILLS, ACHIEVEMENTS & OTHER EXPERIENCE
+Programming Languages: TypeScript, Python, C++,
+SQL, and Go.
+Database Management: PostgreSQL, MySQL.
+Achievement: 1st Place Regional Robotics Contest 2024 with "Autonomous Line Follower
+for Warehouse Logistics".
