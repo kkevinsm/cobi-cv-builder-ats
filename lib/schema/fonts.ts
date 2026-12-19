@@ -38,7 +38,7 @@ export const FONT_METAS: Record<FontId, FontMeta> = {
     familyName: "Arimo",
     docxName: "Arial",
     hasCommercialEquivalent: true,
-    bundled: false,
+    bundled: true,
     folder: "arimo",
     files: {
       regular: "Arimo-Regular.ttf",
@@ -83,7 +83,7 @@ export const FONT_METAS: Record<FontId, FontMeta> = {
     familyName: "Gelasio",
     docxName: "Georgia",
     hasCommercialEquivalent: true,
-    bundled: false,
+    bundled: true,
     folder: "gelasio",
     files: {
       regular: "Gelasio-Regular.ttf",
@@ -98,7 +98,7 @@ export const FONT_METAS: Record<FontId, FontMeta> = {
     familyName: "Inter",
     docxName: "Inter",
     hasCommercialEquivalent: false,
-    bundled: false,
+    bundled: true,
     folder: "inter",
     files: {
       regular: "Inter-Regular.ttf",
@@ -113,7 +113,7 @@ export const FONT_METAS: Record<FontId, FontMeta> = {
     familyName: "SourceSans3",
     docxName: "Source Sans 3",
     hasCommercialEquivalent: false,
-    bundled: false,
+    bundled: true,
     folder: "source-sans",
     files: {
       regular: "SourceSans3-Regular.ttf",
@@ -128,7 +128,7 @@ export const FONT_METAS: Record<FontId, FontMeta> = {
     familyName: "EBGaramond",
     docxName: "EB Garamond",
     hasCommercialEquivalent: false,
-    bundled: false,
+    bundled: true,
     folder: "eb-garamond",
     files: {
       regular: "EBGaramond-Regular.ttf",

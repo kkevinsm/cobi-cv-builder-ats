@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Minus, Plus, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, Minus, Plus, SlidersHorizontal } from "lucide-react";
 import { FONT_LIST, FONT_METAS } from "@/lib/schema/fonts";
 import type { FontId, ResumeStyle } from "@/lib/schema/resume";
 import { useResumeStore } from "@/lib/store/resume-store";
@@ -53,36 +53,50 @@ function Stepper({ label, value, min, max, step, unit = "", onChange }: StepperP
 }
 
 export function StylePanel() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const style = useResumeStore((s) => s.resume.style);
   const updateStyle = useResumeStore((s) => s.updateStyle);
 
   const selectedFontMeta = FONT_METAS[style.font];
 
   return (
-    <section className="rounded-xl border border-border bg-surface">
+    <section
+      className={
+        open
+          ? "flex max-h-[45vh] flex-col rounded-xl border border-border bg-surface shadow-sm"
+          : "inline-flex rounded-xl border border-border bg-surface shadow-sm"
+      }
+    >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-semibold text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary"
+        aria-label={open ? "Sembunyikan Gaya & tata letak" : "Buka Gaya & tata letak"}
+        title={open ? "Sembunyikan" : "Gaya & tata letak"}
+        className={
+          open
+            ? "flex w-full shrink-0 items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-semibold text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary"
+            : "inline-flex h-10 w-10 items-center justify-center rounded-xl text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary"
+        }
       >
-        <span className="flex items-center gap-2">
-          {open ? (
-            <ChevronDown className="h-4 w-4 text-text-muted" />
-          ) : (
-            <ChevronRight className="h-4 w-4 text-text-muted" />
-          )}
-          <SlidersHorizontal className="h-4 w-4 text-text-muted" />
-          Gaya & tata letak
-        </span>
-        <span className="text-xs font-normal text-text-muted">
-          {selectedFontMeta.uiName} · {style.bodySize}pt
-        </span>
+        {open ? (
+          <>
+            <span className="flex items-center gap-2">
+              <ChevronDown className="h-4 w-4 text-text-muted" />
+              <SlidersHorizontal className="h-4 w-4 text-text-muted" />
+              Gaya & tata letak
+            </span>
+            <span className="text-xs font-normal text-text-muted">
+              {selectedFontMeta.uiName} · {style.bodySize}pt
+            </span>
+          </>
+        ) : (
+          <SlidersHorizontal className="h-4 w-4" />
+        )}
       </button>
 
       {open ? (
-        <div className="space-y-3 border-t border-border px-4 py-3">
+        <div className="space-y-3 overflow-y-auto border-t border-border px-4 py-3">
           <div>
             <label htmlFor="style-font" className="mb-1 block text-xs font-medium text-text-muted">
               Font CV
@@ -94,9 +108,8 @@ export function StylePanel() {
               className="w-full rounded-lg border border-border bg-surface-2 px-2.5 py-1.5 text-sm text-text focus:border-primary focus:bg-surface focus:outline-none"
             >
               {FONT_LIST.map((f) => (
-                <option key={f.id} value={f.id} disabled={!f.bundled}>
+                <option key={f.id} value={f.id}>
                   {f.uiName}
-                  {!f.bundled ? " (segera hadir)" : ""}
                 </option>
               ))}
             </select>

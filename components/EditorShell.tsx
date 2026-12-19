@@ -330,7 +330,6 @@ export function EditorShell() {
               ) : null}
             </div>
 
-            <StylePanel />
           </div>
         </main>
 
@@ -357,11 +356,18 @@ export function EditorShell() {
             mobileTab === "preview" ? "block h-[calc(100vh-105px)]" : "hidden lg:block lg:h-full"
           }`}
         >
-          <PreviewPane
-            resume={resume}
-            onPdfReady={handlePdfReady}
-            onRenderingChange={handleRenderingChange}
-          />
+          <div className="flex h-full min-h-0 flex-col">
+            <div className="shrink-0 bg-surface-2 px-4 pt-3">
+              <StylePanel />
+            </div>
+            <div className="min-h-0 flex-1">
+              <PreviewPane
+                resume={resume}
+                onPdfReady={handlePdfReady}
+                onRenderingChange={handleRenderingChange}
+              />
+            </div>
+          </div>
         </aside>
       </div>
 

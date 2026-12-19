@@ -2,6 +2,7 @@ import path from "path";
 import { describe, expect, it } from "vitest";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { parseResume } from "@/lib/schema/resume";
+import { FONT_METAS } from "@/lib/schema/fonts";
 import { renderResumePdfBuffer } from "@/lib/render/pdf/render-pdf";
 import kevinFixture from "@/fixtures/kevin-v13-swe.json";
 import skillsFixture from "@/fixtures/skills-achievements.json";
@@ -128,4 +129,18 @@ describe("Header links", () => {
     expect(urls).toContain("https://kevinsafrisal.web.id/");
     expect(urls).toContain("mailto:kevin@example.com");
   });
+});
+
+describe("Bundled fonts", () => {
+  for (const meta of Object.values(FONT_METAS)) {
+    it(`renders ${meta.uiName} with extractable text and a small file`, async () => {
+      const resume = parseResume(kevinFixture);
+      resume.style.font = meta.id;
+      const bytes = await renderResumePdfBuffer(resume, path.join(process.cwd(), "public", "fonts"));
+      const text = (await extractPdfItems(bytes)).map((i) => i.str).join(" ");
+      expect(text).toContain("Kevin Safrisal Maulana");
+      expect(text).not.toContain("\uFFFD");
+      expect(bytes.byteLength).toBeLessThan(200 * 1024);
+    });
+  }
 });
