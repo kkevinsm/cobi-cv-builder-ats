@@ -113,3 +113,11 @@ describe("OCR text post-processing", () => {
     expect(output).toBe("Implemented a scalable microservice architecture for payments.");
   });
 });
+
+describe("postProcessOcrText bullet glyphs", () => {
+  it("normalizes common misread bullets", () => {
+    const out = postProcessOcrText("¢ Integrated 22 PLCs and HMIs across workstations\n= Supported field technicians in calibration");
+    expect(out).toContain("• Integrated 22 PLCs");
+    expect(out).toContain("• Supported field technicians");
+  });
+});

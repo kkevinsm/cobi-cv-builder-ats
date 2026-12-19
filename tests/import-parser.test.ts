@@ -292,3 +292,49 @@ describe("Heuristic CV parser", () => {
     expect(kinds.has("unknown_section")).toBe(true);
   });
 });
+
+describe("preamble summary", () => {
+  it("keeps the paragraph between the contact block and the first heading as a Summary section", () => {
+    const text = [
+      "KEVIN SAFRISAL MAULANA",
+      "+62 821 3260 9848 | kevin@example.com",
+      "Jakarta, Indonesia",
+      "",
+      "A highly motivated engineer with strong full-stack skills and a track record of shipping web applications",
+      "end to end across several teams.",
+      "",
+      "WORK EXPERIENCE",
+      "Intern, PT Contoh    Sep 2026 - Present",
+    ].join("\n");
+    const resume = parseResumeText(text);
+    expect(resume.header.fullName).toBe("KEVIN SAFRISAL MAULANA");
+    expect(resume.header.location).toBe("Jakarta, Indonesia");
+    expect(resume.sections[0].title).toBe("Summary");
+    expect(JSON.stringify(resume.sections[0].blocks)).toContain("highly motivated engineer");
+  });
+});
+
+describe("company line above the role line", () => {
+  it("uses the preceding company line as organization instead of a bullet or paragraph", () => {
+    const text = [
+      "KEVIN",
+      "kevin@example.com",
+      "",
+      "WORK EXPERIENCE",
+      "PT Bank Negara Indonesia (Central Jakarta)",
+      "IT Project Manager Intern    Sep 2026 - Present",
+      "Governed a 241-working-day master schedule for 8,904 test cases across the release.",
+      "PT SHARP Electronics Indonesia (Karawang, West Java)",
+      "Production Engineering Intern    Nov 2025 - Feb 2026",
+      "Developed a quality prediction system using deep learning methods.",
+    ].join("\n");
+    const resume = parseResumeText(text);
+    const entries = resume.sections[0].blocks.filter((b) => b.type === "entry");
+    expect(entries).toHaveLength(2);
+    const [a, b] = entries as { organization?: string; bullets: unknown[] }[];
+    expect(a.organization).toBe("PT Bank Negara Indonesia (Central Jakarta)");
+    expect(a.bullets).toHaveLength(1);
+    expect(b.organization).toBe("PT SHARP Electronics Indonesia (Karawang, West Java)");
+    expect(resume.sections[0].blocks.some((x) => x.type === "paragraph")).toBe(false);
+  });
+});

@@ -176,8 +176,8 @@ const OCR_SLASH_DATE_REGEX = /\b([0-9OolIS]{1,2})\/([0-9OolIS]{4})\b/g;
 const OCR_YEAR_RANGE_REGEX =
   /\b([0-9OolIS]{4})(\s*(?:-|–|—|to|s\/d|s\.d\.|hingga|sampai)\s*)([0-9OolIS]{4}|present|current|now|ongoing|sekarang|saat\s+ini|kini)\b/gi;
 
-const GARBAGE_BULLET_LINE_REGEX = /^(?:e|«|©|\*|»)\s+(.+)$/;
-const ANY_BULLET_START_REGEX = /^(?:e|«|©|\*|»|•|-)\s+/;
+const GARBAGE_BULLET_LINE_REGEX = /^(?:e|«|©|\*|»|¢|=|\+|°|¿|›|>|o)\s+(.+)$/;
+const ANY_BULLET_START_REGEX = /^(?:e|«|©|\*|»|¢|=|\+|°|¿|›|>|o|•|-)\s+/;
 
 /**
  * Pure post-processing for OCR output:

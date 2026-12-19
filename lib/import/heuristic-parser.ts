@@ -664,6 +664,15 @@ type ParseSectionBlocksResult = {
   hasAmbiguousDate: boolean;
 };
 
+const ORG_CONNECTORS = new Set(["of", "and", "&", "dan", "di", "for", "the", "by", "-"]);
+
+/** Title-case, short, no sentence end: e.g. "PT Bank Negara Indonesia (Central Jakarta)". */
+function looksLikeOrgLine(text: string): boolean {
+  const t = text.trim();
+  if (!t || t.length > 80 || /[.;:!?,]$/.test(t)) return false;
+  return t.split(/\s+/).every((w) => /^[A-Z0-9(&]/.test(w) || ORG_CONNECTORS.has(w.toLowerCase()));
+}
+
 function parseSectionBlocks(
   lines: string[],
   canonicalKind: CanonicalSectionKind | null = null
@@ -689,6 +698,21 @@ function parseSectionBlocks(
         text,
       });
     }
+  };
+
+  // Many CVs put the company on its own line above the "Role ... date" line; reclaim it as the organization.
+  const takeOrgLine = (): string | undefined => {
+    const lastBullet = currentEntry?.bullets[currentEntry.bullets.length - 1];
+    if (currentEntry && lastBullet && looksLikeOrgLine(lastBullet.text)) {
+      currentEntry.bullets.pop();
+      return lastBullet.text.trim();
+    }
+    const prev = blocks[blocks.length - 1];
+    if (prev && prev.type === "paragraph" && looksLikeOrgLine(prev.text)) {
+      blocks.pop();
+      return prev.text.trim();
+    }
+    return undefined;
   };
 
   for (let i = 0; i < lines.length; i++) {
@@ -763,7 +787,9 @@ function parseSectionBlocks(
           continue;
         }
       } else {
-        const { title, organization } = splitTitleAndOrg(leftText);
+        const split = splitTitleAndOrg(leftText);
+        const title = split.title;
+        const organization = split.organization ?? takeOrgLine();
         const entry: EntryBlock = {
           id: createId("blk"),
           type: "entry",
@@ -947,6 +973,25 @@ export function parseResumeTextWithWarnings(
       activeSection.lines.push(trimmed);
     } else {
       headerLines.push(trimmed);
+    }
+  }
+
+  // Long or sentence-like lines right after the contact block are a summary, not header data.
+  const firstNonEmpty = headerLines.findIndex((l) => l.trim());
+  const looksLikeContact = (l: string) =>
+    /@|\+?\d[\d\s().-]{7,}\d|\b[\w-]+\.(com|id|io|dev|net|org|co|me)\b|https?:\/\//i.test(l);
+  const preambleStart = headerLines.findIndex(
+    (l, idx) =>
+      idx > firstNonEmpty && !looksLikeContact(l) && (l.length > 90 || /[.!?]$/.test(l))
+  );
+  if (firstNonEmpty >= 0 && preambleStart > 0) {
+    const preamble = headerLines.splice(preambleStart);
+    if (preamble.some((l) => l.trim())) {
+      rawSections.unshift({
+        title: "Summary",
+        lines: preamble,
+        canonicalKind: getCanonicalSection("Summary"),
+      });
     }
   }
 

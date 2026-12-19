@@ -10,7 +10,6 @@ import {
   Minus,
   MoreHorizontal,
   Plus,
-  SlidersHorizontal,
   StretchVertical,
 } from "lucide-react";
 import { FONT_LIST, FONT_METAS } from "@/lib/schema/fonts";
@@ -232,23 +231,8 @@ const SPACING_PRESETS: { label: string; v: Pick<ResumeStyle, "lineHeight" | "sec
 ];
 
 export function StyleToolbar() {
-  const [open, setOpen] = useState(true);
   const style = useResumeStore((s) => s.resume.style);
   const updateStyle = useResumeStore((s) => s.updateStyle);
-
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Buka pengaturan gaya"
-        title="Pengaturan gaya"
-        className={`${btn} w-8`}
-      >
-        <SlidersHorizontal className="h-4 w-4" />
-      </button>
-    );
-  }
 
   return (
     <div
@@ -257,18 +241,6 @@ export function StyleToolbar() {
       className="flex flex-wrap items-center gap-1.5"
     >
       <style>{FONT_FACE_CSS}</style>
-
-      <button
-        type="button"
-        onClick={() => setOpen(false)}
-        aria-label="Sembunyikan pengaturan gaya"
-        title="Sembunyikan"
-        className={`${btn} w-8`}
-      >
-        <SlidersHorizontal className="h-4 w-4" />
-      </button>
-
-      <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />
 
       <FontPicker value={style.font} onChange={(font) => updateStyle({ font })} />
 
