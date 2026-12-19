@@ -243,7 +243,7 @@ export function StyleToolbar() {
         onClick={() => setOpen(true)}
         aria-label="Buka pengaturan gaya"
         title="Pengaturan gaya"
-        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-text shadow-sm hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary"
+        className={`${btn} w-8`}
       >
         <SlidersHorizontal className="h-4 w-4" />
       </button>
@@ -254,7 +254,7 @@ export function StyleToolbar() {
     <div
       role="toolbar"
       aria-label="Pengaturan gaya CV"
-      className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-surface px-2 py-1.5 shadow-sm"
+      className="flex flex-wrap items-center gap-1.5"
     >
       <style>{FONT_FACE_CSS}</style>
 

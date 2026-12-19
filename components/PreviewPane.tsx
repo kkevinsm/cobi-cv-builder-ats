@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import type { Resume } from "@/lib/schema/resume";
 import type { PdfWorkerRequest, PdfWorkerResponse } from "@/lib/render/pdf.worker";
@@ -11,9 +11,10 @@ type PreviewPaneProps = {
   resume: Resume;
   onPdfReady: (blob: Blob | null) => void;
   onRenderingChange: (rendering: boolean) => void;
+  toolbar?: ReactNode;
 };
 
-export function PreviewPane({ resume, onPdfReady, onRenderingChange }: PreviewPaneProps) {
+export function PreviewPane({ resume, onPdfReady, onRenderingChange, toolbar }: PreviewPaneProps) {
   const [zoom, setZoom] = useState<ZoomOption>("fit");
   const [pageCount, setPageCount] = useState<number>(0);
   const [isRendering, setIsRendering] = useState<boolean>(true);
@@ -202,7 +203,10 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange }: PreviewPa
 
   return (
     <div className="flex h-full flex-col bg-surface-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-4 py-2">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border bg-surface px-3 py-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">{toolbar}</div>
+
+        <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-2 text-xs text-text-muted">
           <span className="font-medium text-text tabular-nums">
             {pageCount > 0 ? `${pageCount} halaman` : "Menyiapkan..."}
@@ -210,7 +214,7 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange }: PreviewPa
           {pageCount > 2 ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-warning">
               <AlertTriangle className="h-3.5 w-3.5" />
-              Lebih dari 2 halaman
+              &gt; 2 halaman
             </span>
           ) : null}
           {isRendering ? (
@@ -245,6 +249,7 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange }: PreviewPa
               {label}
             </button>
           ))}
+        </div>
         </div>
       </div>
 

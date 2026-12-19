@@ -360,18 +360,12 @@ export function EditorShell() {
             mobileTab === "preview" ? "block h-[calc(100vh-105px)]" : "hidden lg:block lg:h-full"
           }`}
         >
-          <div className="flex h-full min-h-0 flex-col">
-            <div className="relative z-20 shrink-0 bg-surface-2 px-4 pt-3">
-              <StyleToolbar />
-            </div>
-            <div className="min-h-0 flex-1">
-              <PreviewPane
-                resume={resume}
-                onPdfReady={handlePdfReady}
-                onRenderingChange={handleRenderingChange}
-              />
-            </div>
-          </div>
+          <PreviewPane
+            resume={resume}
+            onPdfReady={handlePdfReady}
+            onRenderingChange={handleRenderingChange}
+            toolbar={<StyleToolbar />}
+          />
         </aside>
       </div>
 
