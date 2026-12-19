@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
+import { AtsPanel } from "./AtsPanel";
 import type { Resume } from "@/lib/schema/resume";
 import type { PdfWorkerRequest, PdfWorkerResponse } from "@/lib/render/pdf.worker";
 
@@ -224,6 +225,8 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange, toolbar }: 
             </span>
           ) : null}
         </div>
+
+        <AtsPanel resume={resume} pageCount={pageCount} />
 
         <div className="flex items-center gap-1 rounded-lg border border-border bg-surface-2 p-0.5">
           {(

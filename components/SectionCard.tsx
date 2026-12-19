@@ -127,6 +127,7 @@ export function SectionCard({
 
   return (
     <section
+      id={`section-${section.id}`}
       ref={setNodeRef}
       style={style}
       className={`rounded-xl border bg-surface transition-shadow ${
