@@ -6,11 +6,12 @@ import { ThemeToggle } from "./ThemeToggle";
 
 type NavbarProps = {
   onDownloadPdf: () => void;
+  onDownloadDocx: () => void;
   canDownload: boolean;
   isRendering: boolean;
 };
 
-export function Navbar({ onDownloadPdf, canDownload, isRendering }: NavbarProps) {
+export function Navbar({ onDownloadPdf, onDownloadDocx, canDownload, isRendering }: NavbarProps) {
   const name = useResumeStore((s) => s.resume.name);
   const updateName = useResumeStore((s) => s.updateName);
   const saveStatus = useResumeStore((s) => s.saveStatus);
@@ -64,6 +65,15 @@ export function Navbar({ onDownloadPdf, canDownload, isRendering }: NavbarProps)
         >
           <Download className="h-4 w-4" />
           <span>{isRendering && !canDownload ? "Menyiapkan..." : "Unduh PDF"}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onDownloadDocx}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Download className="h-4 w-4" />
+          <span>Unduh DOCX</span>
         </button>
 
         <ThemeToggle />

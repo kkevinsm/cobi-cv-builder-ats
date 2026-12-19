@@ -205,6 +205,19 @@ export function EditorShell() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, [pdfBlob, resume.header.fullName]);
 
+  const handleDownloadDocx = useCallback(async () => {
+    const { buildResumeDocxBlob } = await import("@/lib/render/docx/build-docx");
+    const blob = await buildResumeDocxBlob(resume);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = getDefaultExportFilename(resume.header.fullName, undefined, "docx");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, [resume]);
+
   const handlePdfReady = useCallback((blob: Blob | null) => {
     setPdfBlob(blob);
   }, []);
@@ -217,6 +230,7 @@ export function EditorShell() {
     <div className="flex min-h-screen flex-col bg-bg text-text">
       <Navbar
         onDownloadPdf={handleDownloadPdf}
+        onDownloadDocx={handleDownloadDocx}
         canDownload={Boolean(pdfBlob)}
         isRendering={isRendering}
       />

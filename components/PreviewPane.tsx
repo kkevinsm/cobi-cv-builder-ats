@@ -122,7 +122,7 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange }: PreviewPa
         }
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const canvases: HTMLCanvasElement[] = [];
+        const canvases: HTMLElement[] = [];
 
         for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
           const page = await pdfDoc.getPage(pageNum);
@@ -151,7 +151,29 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange }: PreviewPa
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             await page.render({ canvas, canvasContext: ctx, viewport }).promise;
           }
-          canvases.push(canvas);
+
+          // Transparent <a> overlays so links stay clickable on the canvas preview.
+          const wrapper = document.createElement("div");
+          wrapper.style.position = "relative";
+          wrapper.appendChild(canvas);
+          const annotations = await page.getAnnotations();
+          for (const ann of annotations) {
+            if (ann.subtype !== "Link" || !ann.url) continue;
+            const [ra, rb, rc, rd] = ann.rect as number[];
+            const [ta, tb, tc, td, te, tf] = viewport.transform;
+            const x1 = ta * ra + tc * rb + te;
+            const y1 = tb * ra + td * rb + tf;
+            const x2 = ta * rc + tc * rd + te;
+            const y2 = tb * rc + td * rd + tf;
+            const a = document.createElement("a");
+            a.href = ann.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.setAttribute("aria-label", ann.url);
+            a.style.cssText = `position:absolute;left:${Math.min(x1, x2)}px;top:${Math.min(y1, y2)}px;width:${Math.abs(x2 - x1)}px;height:${Math.abs(y2 - y1)}px;`;
+            wrapper.appendChild(a);
+          }
+          canvases.push(wrapper);
         }
 
         if (!cancelled && container) {

@@ -130,6 +130,13 @@ export function normalizeUrlDisplay(rawUrl: string): { display: string; href: st
   return { display, href };
 }
 
+/** Builds a https://wa.me/<digits> link; a leading 0 is treated as Indonesia (62). */
+export function whatsappHref(phone: string): string | undefined {
+  let digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("0")) digits = `62${digits.slice(1)}`;
+  return digits.length >= 8 ? `https://wa.me/${digits}` : undefined;
+}
+
 export function formatContactItems(header: Header): ContactItem[] {
   const items: ContactItem[] = [];
 
@@ -137,7 +144,8 @@ export function formatContactItems(header: Header): ContactItem[] {
     items.push({ text: header.location.trim() });
   }
   if (header.phone?.trim()) {
-    items.push({ text: header.phone.trim() });
+    const phone = header.phone.trim();
+    items.push({ text: phone, href: whatsappHref(phone) });
   }
   if (header.email?.trim()) {
     const email = header.email.trim();
@@ -217,12 +225,16 @@ export function parseInlineRuns(input: string): InlineRun[] {
   return runs;
 }
 
-export function getDefaultExportFilename(fullName: string, year = new Date().getFullYear()): string {
+export function getDefaultExportFilename(
+  fullName: string,
+  year = new Date().getFullYear(),
+  ext: "pdf" | "docx" = "pdf"
+): string {
   const cleaned = fullName
     .trim()
     .toUpperCase()
     .replace(/[^A-Z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
   const namePart = cleaned || "COBI";
-  return `CV_${namePart}_${year}.pdf`;
+  return `CV_${namePart}_${year}.${ext}`;
 }
