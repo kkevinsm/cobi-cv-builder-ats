@@ -25,7 +25,7 @@ import { getDefaultExportFilename } from "@/lib/render/layout";
 import { Navbar } from "./Navbar";
 import { HeaderForm } from "./HeaderForm";
 import { SectionCard } from "./SectionCard";
-import { StylePanel } from "./StylePanel";
+import { StyleToolbar } from "./StyleToolbar";
 import { ImportDialog } from "./ImportDialog";
 import { PreviewPane } from "./PreviewPane";
 
@@ -361,8 +361,8 @@ export function EditorShell() {
           }`}
         >
           <div className="flex h-full min-h-0 flex-col">
-            <div className="shrink-0 bg-surface-2 px-4 pt-3">
-              <StylePanel />
+            <div className="relative z-20 shrink-0 bg-surface-2 px-4 pt-3">
+              <StyleToolbar />
             </div>
             <div className="min-h-0 flex-1">
               <PreviewPane

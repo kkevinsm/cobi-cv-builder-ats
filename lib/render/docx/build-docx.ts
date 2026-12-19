@@ -36,6 +36,7 @@ export async function buildResumeDocxBlob(resume: Resume): Promise<Blob> {
   const page = PAGE_TWIPS[style.paper];
   const textWidth = page.width - 2 * margin;
   const line = Math.round(style.lineHeight * 240);
+  const tw = (em: number) => Math.round(em * style.bodySize * 20); // em of body size -> twips
   const align = style.align === "justify" ? AlignmentType.JUSTIFIED : AlignmentType.LEFT;
 
   const run = (text: string, o: { bold?: boolean; italics?: boolean; size?: number } = {}) =>
@@ -49,7 +50,7 @@ export async function buildResumeDocxBlob(resume: Resume): Promise<Blob> {
       numbering: { reference: BULLET_REF, level: 0 },
       alignment: align,
       keepNext,
-      spacing: { after: 30 },
+      spacing: { after: tw(style.bulletGap) },
       children,
     });
 
@@ -60,12 +61,12 @@ export async function buildResumeDocxBlob(resume: Resume): Promise<Blob> {
       new Paragraph({
         tabStops: [{ type: TabStopType.RIGHT, position: textWidth }],
         keepNext: true,
-        spacing: { before: 60 },
+        spacing: { before: tw(style.itemGap) },
         children: [run(formatEntryTitle(e.title, e.organization), { bold: true }), ...(date ? [run(`\t${date}`)] : [])],
       }),
     ];
     if (sub) {
-      out.push(new Paragraph({ keepNext: e.bullets.length > 0, spacing: { after: 30 }, children: [run(sub, { italics: true })] }));
+      out.push(new Paragraph({ keepNext: e.bullets.length > 0, spacing: { after: tw(style.bulletGap) }, children: [run(sub, { italics: true })] }));
     }
     e.bullets.forEach((b, i) => out.push(bullet(inline(b.text), i === 0 && e.bullets.length > 1)));
     return out;
@@ -74,16 +75,16 @@ export async function buildResumeDocxBlob(resume: Resume): Promise<Blob> {
   const block = (b: Block): Paragraph[] => {
     switch (b.type) {
       case "paragraph":
-        return [new Paragraph({ alignment: align, spacing: { after: 40 }, children: inline(b.text) })];
+        return [new Paragraph({ alignment: align, spacing: { after: tw(style.bulletGap) }, children: inline(b.text) })];
       case "bullet":
         return [bullet(inline(b.text))];
       case "subheading":
-        return [new Paragraph({ keepNext: true, spacing: { before: 40, after: 20 }, children: [run(b.text, { bold: true })] })];
+        return [new Paragraph({ keepNext: true, spacing: { before: tw(0.2), after: tw(0.1) }, children: [run(b.text, { bold: true })] })];
       case "labeledLine": {
         const children = [...(b.label ? [run(`${b.label}: `, { bold: true })] : []), ...inline(b.value)];
         return b.bulleted
           ? [bullet(children)]
-          : [new Paragraph({ spacing: { after: 30 }, children })];
+          : [new Paragraph({ spacing: { after: tw(style.bulletGap) }, children })];
       }
       case "entry":
         return entry(b);
@@ -103,7 +104,7 @@ export async function buildResumeDocxBlob(resume: Resume): Promise<Blob> {
   const children: Paragraph[] = [
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { after: 40 },
+      spacing: { after: tw(0.3), line: Math.round(style.nameSize * 1.25 * 20), lineRule: "exact" },
       children: [run(header.fullName || "Nama Lengkap", { bold: true, size: Math.round(style.nameSize * 2) })],
     }),
   ];
@@ -118,7 +119,7 @@ export async function buildResumeDocxBlob(resume: Resume): Promise<Blob> {
     children.push(
       new Paragraph({
         keepNext: true,
-        spacing: { before: 140, after: 40 },
+        spacing: { before: tw(style.sectionGap), after: tw(0.3) },
         border: { bottom: { style: BorderStyle.SINGLE, size: 6, space: 1, color: "111111" } },
         children: [run(formatSectionTitle(section.title, style.headingCase), { bold: true, size: Math.round(style.headingSize * 2) })],
       })

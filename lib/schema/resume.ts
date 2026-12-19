@@ -37,7 +37,11 @@ export const StyleSchema = z.object({
   nameSize: z.number().min(14).max(22),
   headingSize: z.number().min(10).max(13),
   align: z.enum(["left", "justify"]),
-  lineHeight: z.number().min(1.0).max(1.4),
+  lineHeight: z.number().min(1.0).max(1.8),
+  // spacing in multiples of the body font size
+  sectionGap: z.number().min(0.2).max(2).default(0.7),
+  itemGap: z.number().min(0).max(1.5).default(0.3),
+  bulletGap: z.number().min(0).max(0.8).default(0.15),
   marginIn: z.number().min(0.5).max(1.0),
   paper: z.enum(["A4", "LETTER"]),
   dateFormat: z.enum(["MMM YYYY", "MM/YYYY", "MMMM YYYY"]),

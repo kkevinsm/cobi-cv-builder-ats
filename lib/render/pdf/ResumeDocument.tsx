@@ -41,6 +41,7 @@ export function ResumeDocument({ resume, fontFamily }: ResumeDocumentProps) {
   const { header, style, sections } = resume;
   const marginPt = style.marginIn * PT_PER_INCH;
   const contactItems = formatContactItems(header);
+  const gap = (em: number) => em * style.bodySize;
 
   const styles = StyleSheet.create({
     page: {
@@ -55,19 +56,20 @@ export function ResumeDocument({ resume, fontFamily }: ResumeDocumentProps) {
       backgroundColor: "#FFFFFF",
     },
     header: {
-      marginBottom: 4,
+      marginBottom: gap(style.itemGap),
       alignItems: "center",
     },
     name: {
       fontSize: style.nameSize,
+      lineHeight: 1.25,
       fontWeight: 700,
       textAlign: "center",
-      marginBottom: 2,
+      marginBottom: gap(0.3),
     },
     headline: {
       fontSize: style.bodySize,
       textAlign: "center",
-      marginBottom: 2,
+      marginBottom: gap(0.2),
     },
     contactRow: {
       flexDirection: "row",
@@ -81,7 +83,7 @@ export function ResumeDocument({ resume, fontFamily }: ResumeDocumentProps) {
       textDecoration: "none",
     },
     section: {
-      marginTop: 7,
+      marginTop: gap(style.sectionGap),
     },
     sectionTitle: {
       fontSize: style.headingSize,
@@ -89,23 +91,23 @@ export function ResumeDocument({ resume, fontFamily }: ResumeDocumentProps) {
       borderBottomWidth: 0.75,
       borderBottomColor: "#111111",
       borderBottomStyle: "solid",
-      paddingBottom: 1.5,
-      marginBottom: 2,
+      paddingBottom: gap(0.15),
+      marginBottom: gap(0.3),
     },
     paragraph: {
       textAlign: style.align,
-      marginBottom: 2,
+      marginBottom: gap(style.bulletGap),
     },
     subheading: {
       fontWeight: 700,
       fontSize: style.bodySize,
-      marginTop: 2,
-      marginBottom: 1,
+      marginTop: gap(0.2),
+      marginBottom: gap(0.1),
     },
     bulletRow: {
       flexDirection: "row",
       paddingLeft: BULLET_INDENT_PT,
-      marginBottom: 1.5,
+      marginBottom: gap(style.bulletGap),
     },
     bulletSymbol: {
       width: BULLET_HANG_PT,
@@ -116,7 +118,7 @@ export function ResumeDocument({ resume, fontFamily }: ResumeDocumentProps) {
       textAlign: style.align,
     },
     labeledUnbulleted: {
-      marginBottom: 1.5,
+      marginBottom: gap(style.bulletGap),
       textAlign: "left",
     },
     labeledBulletedText: {
@@ -124,7 +126,7 @@ export function ResumeDocument({ resume, fontFamily }: ResumeDocumentProps) {
       textAlign: "left",
     },
     entryContainer: {
-      marginBottom: 3,
+      marginBottom: gap(style.itemGap),
     },
     entryHeaderRow: {
       flexDirection: "row",
@@ -142,7 +144,7 @@ export function ResumeDocument({ resume, fontFamily }: ResumeDocumentProps) {
     },
     entrySubtitle: {
       fontStyle: "italic",
-      marginBottom: 1.5,
+      marginBottom: gap(style.bulletGap),
     },
   });
 

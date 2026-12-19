@@ -144,3 +144,27 @@ describe("Bundled fonts", () => {
     });
   }
 });
+
+describe("Header spacing", () => {
+  it("keeps the name line clear of the contact line", async () => {
+    const resume = parseResume(kevinFixture);
+    resume.header.headline = undefined;
+    resume.header.fullName = "KEVIN SAFRISAL MAULANA";
+    const bytes = await renderResumePdfBuffer(resume, path.join(process.cwd(), "public", "fonts"));
+    const lines = (await extractPdfItems(bytes)).filter((i) => i.page === 1);
+    const nameY = lines.find((i) => i.str.includes("KEVIN SAFRISAL"))!.y;
+    const next = Math.max(...lines.filter((i) => i.y < nameY - 1).map((i) => i.y));
+    expect(nameY - next).toBeGreaterThanOrEqual(resume.style.nameSize);
+  });
+
+  it("grows section spacing when sectionGap increases", async () => {
+    const fonts = path.join(process.cwd(), "public", "fonts");
+    const tight = parseResume(kevinFixture);
+    const loose = parseResume(kevinFixture);
+    tight.style.sectionGap = 0.3;
+    loose.style.sectionGap = 1.5;
+    const y = async (r: typeof tight) =>
+      (await extractPdfItems(await renderResumePdfBuffer(r, fonts))).find((i) => i.str.startsWith("WORK") || i.str.startsWith("Work"))!.y;
+    expect(await y(tight)).toBeGreaterThan(await y(loose));
+  });
+});
