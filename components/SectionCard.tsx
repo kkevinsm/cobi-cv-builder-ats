@@ -277,6 +277,7 @@ export function SectionCard({
       {!collapsed ? (
         <div className="space-y-2.5 border-t border-border p-3">
           <DndContext
+            id={`cobi-blocks-${section.id}`}
             sensors={blockSensors}
             collisionDetection={closestCenter}
             onDragEnd={handleBlockDragEnd}

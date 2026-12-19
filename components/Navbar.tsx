@@ -76,33 +76,39 @@ export function Navbar({ onDownloadPdf, onDownloadDocx, onImport, canDownload, i
         ) : null}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <button
           type="button"
+          aria-label="Impor CV"
+          title="Impor CV"
           onClick={onImport}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-sm font-medium sm:px-3 text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Upload className="h-4 w-4" />
-          <span>Impor CV</span>
+          <span className="hidden sm:inline">Impor CV</span>
         </button>
 
         <button
           type="button"
+          aria-label="Unduh PDF"
+          title="Unduh PDF"
           onClick={onDownloadPdf}
           disabled={!canDownload}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-2.5 text-sm font-medium sm:px-3 text-primary-fg transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Download className="h-4 w-4" />
-          <span>{isRendering && !canDownload ? "Menyiapkan..." : "Unduh PDF"}</span>
+          <span className="hidden sm:inline">{isRendering && !canDownload ? "Menyiapkan..." : "Unduh PDF"}</span>
         </button>
 
         <button
           type="button"
+          aria-label="Unduh DOCX"
+          title="Unduh DOCX"
           onClick={onDownloadDocx}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-sm font-medium sm:px-3 text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Download className="h-4 w-4" />
-          <span>Unduh DOCX</span>
+          <span className="hidden sm:inline">Unduh DOCX</span>
         </button>
 
         <ThemeToggle />

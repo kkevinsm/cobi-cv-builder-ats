@@ -169,6 +169,7 @@ export function BulletList({ sectionId, blockId, bullets }: BulletListProps) {
       </div>
 
       <DndContext
+        id={`cobi-bullets-${blockId}`}
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragEnd={handleDragEnd}

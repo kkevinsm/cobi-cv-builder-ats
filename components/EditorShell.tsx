@@ -369,6 +369,7 @@ export function EditorShell() {
             <HeaderForm />
 
             <DndContext
+              id="cobi-sections-dnd"
               sensors={sectionSensors}
               collisionDetection={closestCenter}
               onDragEnd={handleSectionDragEnd}
