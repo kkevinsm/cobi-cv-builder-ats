@@ -103,3 +103,29 @@ describe("ATS PDF smoke test", () => {
     expect(fullText).toContain("Participant:");
   });
 });
+
+describe("Header links", () => {
+  it("shows links without https:// and keeps them clickable in the PDF", async () => {
+    const resume = parseResume(kevinFixture);
+    resume.header.email = "kevin@example.com";
+    resume.header.links = [
+      { label: "GitHub", url: "https://github.com/kkevinsm" },
+      { label: "Portfolio", url: "kevinsafrisal.web.id" },
+    ];
+    const bytes = await renderResumePdfBuffer(resume, path.join(process.cwd(), "public", "fonts"));
+
+    const items = await extractPdfItems(bytes);
+    const text = items.map((i) => i.str).join(" ");
+    expect(text).toContain("github.com/kkevinsm");
+    expect(text).toContain("kevinsafrisal.web.id");
+    expect(text).not.toContain("https://");
+
+    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes), useWorkerFetch: false }).promise;
+    const annots = await (await doc.getPage(1)).getAnnotations();
+    const urls = annots.map((a) => a.url).filter(Boolean);
+    expect(urls).toContain("https://github.com/kkevinsm");
+    // pdf.js appends "/" to a bare-domain URL
+    expect(urls).toContain("https://kevinsafrisal.web.id/");
+    expect(urls).toContain("mailto:kevin@example.com");
+  });
+});
