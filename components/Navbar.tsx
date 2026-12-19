@@ -1,17 +1,18 @@
 "use client";
 
-import { Download, FileText } from "lucide-react";
+import { Download, FileText, Upload } from "lucide-react";
 import { useResumeStore } from "@/lib/store/resume-store";
 import { ThemeToggle } from "./ThemeToggle";
 
 type NavbarProps = {
   onDownloadPdf: () => void;
   onDownloadDocx: () => void;
+  onImport: () => void;
   canDownload: boolean;
   isRendering: boolean;
 };
 
-export function Navbar({ onDownloadPdf, onDownloadDocx, canDownload, isRendering }: NavbarProps) {
+export function Navbar({ onDownloadPdf, onDownloadDocx, onImport, canDownload, isRendering }: NavbarProps) {
   const name = useResumeStore((s) => s.resume.name);
   const updateName = useResumeStore((s) => s.updateName);
   const saveStatus = useResumeStore((s) => s.saveStatus);
@@ -57,6 +58,15 @@ export function Navbar({ onDownloadPdf, onDownloadDocx, canDownload, isRendering
       </div>
 
       <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onImport}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Upload className="h-4 w-4" />
+          <span>Impor CV</span>
+        </button>
+
         <button
           type="button"
           onClick={onDownloadPdf}

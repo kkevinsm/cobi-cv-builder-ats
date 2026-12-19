@@ -593,7 +593,20 @@ function parseSectionBlocks(lines: string[]): Block[] {
       continue;
     }
 
-    // 6. Fallback to paragraph (do not invent structure)
+    // 6a. Plain lines under an entry are its bullets (bullet glyphs are often lost in PDF text);
+    // a line is a wrapped continuation when the previous bullet has no sentence end or this one starts lowercase.
+    if (currentEntry) {
+      const lastBullet = currentEntry.bullets[currentEntry.bullets.length - 1];
+      if (lastBullet && (!/[.!?]$/.test(lastBullet.text) || /^[a-z(]/.test(line))) {
+        lastBullet.text = `${lastBullet.text} ${line}`;
+      } else {
+        currentEntry.bullets.push({ id: createId("bul"), text: line });
+      }
+      expectingSubtitle = false;
+      continue;
+    }
+
+    // 6b. Fallback to paragraph (do not invent structure)
     currentEntry = null;
     expectingSubtitle = false;
     appendParagraph(line);
