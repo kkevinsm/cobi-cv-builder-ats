@@ -38,6 +38,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "fake-indexeddb": "^6.2.9",
     "jszip": "^3.10.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5",

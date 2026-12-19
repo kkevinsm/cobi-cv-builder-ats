@@ -19,7 +19,11 @@ import { Plus } from "lucide-react";
 import { SECTION_TEMPLATES, type SectionTemplateId } from "@/lib/schema/templates";
 import type { Section } from "@/lib/schema/resume";
 import { useResumeStore } from "@/lib/store/resume-store";
-import { loadResumeFromIndexedDb, saveResumeToIndexedDb } from "@/lib/store/indexeddb";
+import {
+  deleteResumeFromIndexedDb,
+  loadAllResumesFromIndexedDb,
+  saveResumeToIndexedDb,
+} from "@/lib/store/indexeddb";
 import { createIndonesianAnnouncements } from "@/lib/dnd/announcements";
 import { getDefaultExportFilename } from "@/lib/render/layout";
 import { Navbar } from "./Navbar";
@@ -36,10 +40,15 @@ type DeletedToast = {
 
 export function EditorShell() {
   const resume = useResumeStore((s) => s.resume);
+  const resumes = useResumeStore((s) => s.resumes);
+  const resumesById = useResumeStore((s) => s.resumesById);
+  const activeResumeId = useResumeStore((s) => s.activeResumeId);
   const hydrated = useResumeStore((s) => s.hydrated);
   const setHydrated = useResumeStore((s) => s.setHydrated);
-  const setResume = useResumeStore((s) => s.setResume);
+  const hydrateResumes = useResumeStore((s) => s.hydrateResumes);
   const setSaveStatus = useResumeStore((s) => s.setSaveStatus);
+  const undo = useResumeStore((s) => s.undo);
+  const redo = useResumeStore((s) => s.redo);
   const addSection = useResumeStore((s) => s.addSection);
   const restoreSection = useResumeStore((s) => s.restoreSection);
   const reorderSections = useResumeStore((s) => s.reorderSections);
@@ -57,6 +66,8 @@ export function EditorShell() {
   const mainContainerRef = useRef<HTMLDivElement>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skipNextSaveRef = useRef(true);
+  const prevActiveIdRef = useRef<string>(activeResumeId);
+  const prevResumeIdsRef = useRef<string[]>(resumes.map((r) => r.id));
 
   const sectionSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -84,14 +95,21 @@ export function EditorShell() {
   // Hydrate from IndexedDB on mount
   useEffect(() => {
     let active = true;
-    loadResumeFromIndexedDb()
-      .then((stored) => {
+    loadAllResumesFromIndexedDb()
+      .then(({ resumes: storedResumes, activeId }) => {
         if (!active) return;
-        if (stored) {
+        if (storedResumes.length > 0) {
           skipNextSaveRef.current = true;
-          setResume(stored);
+          prevResumeIdsRef.current = storedResumes.map((r) => r.id);
+          const resolvedActiveId =
+            activeId && storedResumes.some((r) => r.id === activeId)
+              ? activeId
+              : storedResumes[0].id;
+          prevActiveIdRef.current = resolvedActiveId;
+          hydrateResumes(storedResumes, resolvedActiveId);
+        } else {
+          setHydrated(true);
         }
-        setHydrated(true);
       })
       .catch(() => {
         if (active) setHydrated(true);
@@ -99,7 +117,74 @@ export function EditorShell() {
     return () => {
       active = false;
     };
-  }, [setHydrated, setResume]);
+  }, [hydrateResumes, setHydrated]);
+
+  // Sync deletions and active CV switches immediately to IndexedDB
+  useEffect(() => {
+    if (!hydrated) return;
+
+    const currentIds = resumes.map((r) => r.id);
+    const removedIds = prevResumeIdsRef.current.filter((id) => !currentIds.includes(id));
+    for (const removedId of removedIds) {
+      deleteResumeFromIndexedDb(removedId).catch(() => {});
+    }
+    prevResumeIdsRef.current = currentIds;
+
+    const prevActiveId = prevActiveIdRef.current;
+    if (prevActiveId !== activeResumeId) {
+      const prevResume = resumesById[prevActiveId];
+      if (prevResume) {
+        saveResumeToIndexedDb(prevResume, false).catch(() => {});
+      }
+      prevActiveIdRef.current = activeResumeId;
+      skipNextSaveRef.current = true;
+      setSaveStatus("saving");
+      saveResumeToIndexedDb(resume, true)
+        .then(() => setSaveStatus("saved"))
+        .catch(() => setSaveStatus("error"));
+    }
+  }, [hydrated, resumes, resumesById, activeResumeId, resume, setSaveStatus]);
+
+  // Global keyboard shortcuts for Undo/Redo outside text inputs
+  useEffect(() => {
+    const isTextEditableTarget = (target: EventTarget | null): boolean => {
+      if (!(target instanceof HTMLElement)) return false;
+      if (target.isContentEditable) return true;
+      if (target instanceof HTMLTextAreaElement) return true;
+      if (target instanceof HTMLInputElement) {
+        const nonTextTypes = new Set([
+          "checkbox",
+          "radio",
+          "button",
+          "submit",
+          "reset",
+          "file",
+          "range",
+          "color",
+        ]);
+        return !nonTextTypes.has(target.type);
+      }
+      return false;
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (importOpen || e.defaultPrevented) return;
+      if (isTextEditableTarget(e.target)) return;
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if ((key === "z" && e.shiftKey) || (key === "y" && !e.shiftKey && e.ctrlKey)) {
+        e.preventDefault();
+        redo();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [importOpen, undo, redo]);
 
   // Autosave to IndexedDB 1s after changes
   useEffect(() => {

@@ -1,7 +1,8 @@
 "use client";
 
-import { Download, FileText, Upload } from "lucide-react";
+import { Download, FileText, Redo2, Undo2, Upload } from "lucide-react";
 import { useResumeStore } from "@/lib/store/resume-store";
+import { ResumeSwitcher } from "./ResumeSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 
 type NavbarProps = {
@@ -13,9 +14,11 @@ type NavbarProps = {
 };
 
 export function Navbar({ onDownloadPdf, onDownloadDocx, onImport, canDownload, isRendering }: NavbarProps) {
-  const name = useResumeStore((s) => s.resume.name);
-  const updateName = useResumeStore((s) => s.updateName);
   const saveStatus = useResumeStore((s) => s.saveStatus);
+  const canUndo = useResumeStore((s) => s.canUndo);
+  const canRedo = useResumeStore((s) => s.canRedo);
+  const undo = useResumeStore((s) => s.undo);
+  const redo = useResumeStore((s) => s.redo);
 
   const saveLabel =
     saveStatus === "saving"
@@ -28,7 +31,7 @@ export function Navbar({ onDownloadPdf, onDownloadDocx, onImport, canDownload, i
 
   return (
     <header className="navbar flex items-center justify-between px-4">
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <div className="flex items-center gap-2 font-semibold text-text">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-fg">
             <FileText className="h-4 w-4" />
@@ -36,14 +39,30 @@ export function Navbar({ onDownloadPdf, onDownloadDocx, onImport, canDownload, i
           <span className="hidden sm:inline">Cobi</span>
         </div>
 
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => updateName(e.target.value)}
-          aria-label="Nama varian CV"
-          className="h-8 w-36 sm:w-48 truncate rounded-md border border-transparent bg-transparent px-2 text-sm font-medium text-text transition-colors hover:border-border hover:bg-surface-2 focus:border-primary focus:bg-surface focus:outline-none"
-          placeholder="Nama CV"
-        />
+        <ResumeSwitcher />
+
+        <div className="flex items-center gap-1" role="group" aria-label="Riwayat edit">
+          <button
+            type="button"
+            onClick={undo}
+            disabled={!canUndo}
+            aria-label="Urungkan"
+            title="Urungkan (Ctrl/Cmd+Z)"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Undo2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={redo}
+            disabled={!canRedo}
+            aria-label="Ulangi"
+            title="Ulangi (Ctrl/Cmd+Shift+Z)"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Redo2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
 
         {saveLabel ? (
           <span
