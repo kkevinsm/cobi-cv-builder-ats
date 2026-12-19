@@ -314,7 +314,7 @@ export function EditorShell() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-text">
+    <div className="flex min-h-screen flex-col bg-bg text-text lg:h-screen lg:min-h-0 lg:overflow-hidden">
       <Navbar
         onDownloadPdf={handleDownloadPdf}
         onDownloadDocx={handleDownloadDocx}
@@ -357,11 +357,11 @@ export function EditorShell() {
       {/* Main two-panel area */}
       <div
         ref={mainContainerRef}
-        className="flex flex-1 flex-col lg:h-[calc(100vh-56px)] lg:flex-row lg:overflow-hidden"
+        className="flex flex-1 flex-col lg:min-h-0 lg:flex-row lg:overflow-hidden"
       >
         {/* Left panel: Form */}
         <main
-          className={`cobi-left-panel flex-1 overflow-y-auto p-4 lg:flex-none ${
+          className={`cobi-left-panel flex-1 overflow-y-auto p-4 lg:h-full lg:min-h-0 lg:flex-none ${
             mobileTab === "edit" ? "block" : "hidden lg:block"
           }`}
         >
@@ -441,8 +441,8 @@ export function EditorShell() {
 
         {/* Right panel: Preview */}
         <aside
-          className={`min-w-0 flex-1 lg:min-w-[420px] ${
-            mobileTab === "preview" ? "block h-[calc(100vh-105px)]" : "hidden lg:block lg:h-full"
+          className={`min-w-0 flex-1 lg:h-full lg:min-h-0 lg:min-w-[420px] ${
+            mobileTab === "preview" ? "block h-[calc(100vh-105px)]" : "hidden lg:block"
           }`}
         >
           <PreviewPane

@@ -203,8 +203,8 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange, toolbar }: 
   }, [pdfBuffer, zoom, containerWidth]);
 
   return (
-    <div className="flex h-full flex-col bg-surface-2">
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border bg-surface px-3 py-2">
+    <div className="flex h-full min-h-0 flex-col bg-surface-2">
+      <div className="relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border bg-surface px-3 py-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">{toolbar}</div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -256,7 +256,7 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange, toolbar }: 
         </div>
       </div>
 
-      <div ref={scrollAreaRef} className="flex-1 overflow-auto p-6">
+      <div ref={scrollAreaRef} className="min-h-0 flex-1 overflow-auto p-6">
         {error ? (
           <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-4 text-sm text-danger">
             {error}

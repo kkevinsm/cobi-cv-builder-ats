@@ -30,7 +30,7 @@ export function Navbar({ onDownloadPdf, onDownloadDocx, onImport, canDownload, i
           : "";
 
   return (
-    <header className="navbar flex items-center justify-between px-4">
+    <header className="navbar flex shrink-0 items-center justify-between px-4">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <div className="flex items-center gap-2 font-semibold text-text">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-fg">

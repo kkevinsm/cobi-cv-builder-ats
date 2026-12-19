@@ -1,12 +1,13 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  clearAllResumesFromIndexedDb,
   deleteResumeFromIndexedDb,
   loadAllResumesFromIndexedDb,
   saveResumeToIndexedDb,
   setActiveResumeIdInIndexedDb,
 } from "@/lib/store/indexeddb";
-import { createEmptyResume, getInitialResume } from "@/lib/store/resume-store";
+import { createEmptyResume, createResumeStore, getInitialResume } from "@/lib/store/resume-store";
 
 async function clearDatabase(): Promise<void> {
   await new Promise<void>((resolve, reject) => {
@@ -105,5 +106,43 @@ describe("IndexedDB multi-CV storage and migration", () => {
     expect(loaded.resumes).toHaveLength(1);
     expect(loaded.resumes[0].id).toBe("res_valid");
     expect(loaded.activeId).toBe("res_valid");
+  });
+
+  it("clears all resumes and activeId from IndexedDB", async () => {
+    const cv1 = { ...getInitialResume(), id: "res_a", name: "CV A" };
+    const cv2 = { ...createEmptyResume("CV B"), id: "res_b" };
+    await saveResumeToIndexedDb(cv1);
+    await saveResumeToIndexedDb(cv2);
+
+    await clearAllResumesFromIndexedDb();
+
+    const loaded = await loadAllResumesFromIndexedDb();
+    expect(loaded.resumes).toHaveLength(0);
+    expect(loaded.activeId).toBeNull();
+  });
+
+  it("deleteAllResumes clears IndexedDB and persists a single fresh empty resume", async () => {
+    const cv1 = { ...getInitialResume(), id: "res_old_1", name: "Old 1" };
+    const cv2 = { ...createEmptyResume("Old 2"), id: "res_old_2" };
+    await saveResumeToIndexedDb(cv1);
+    await saveResumeToIndexedDb(cv2);
+
+    const store = createResumeStore(cv1);
+    store.getState().hydrateResumes([cv1, cv2], cv2.id);
+    store.getState().updateHeader({ fullName: "Should Be Gone" });
+    expect(store.getState().canUndo).toBe(true);
+
+    const fresh = await store.getState().deleteAllResumes();
+
+    expect(store.getState().resumes).toHaveLength(1);
+    expect(store.getState().activeResumeId).toBe(fresh.id);
+    expect(store.getState().resume.header.fullName).toBe("");
+    expect(store.getState().canUndo).toBe(false);
+    expect(store.getState().canRedo).toBe(false);
+
+    const loaded = await loadAllResumesFromIndexedDb();
+    expect(loaded.resumes).toHaveLength(1);
+    expect(loaded.resumes[0].id).toBe(fresh.id);
+    expect(loaded.activeId).toBe(fresh.id);
   });
 });

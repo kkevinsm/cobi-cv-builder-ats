@@ -75,6 +75,30 @@ describe("Multi-CV variant management", () => {
     expect(store.getState().canRedo).toBe(false);
     expect(store.getState().resume.header.fullName).toBe("Edited Name");
   });
+
+  it("deletes all CVs, creates one fresh empty CV, and resets undo/redo", async () => {
+    const store = createResumeStore();
+    const firstId = store.getState().activeResumeId;
+    const second = store.getState().createResume("CV Kedua");
+    store.getState().updateHeader({ fullName: "Nama Sementara" });
+    store.getState().updateHeader({ headline: "Engineer" });
+    store.getState().undo();
+    expect(store.getState().canUndo).toBe(true);
+    expect(store.getState().canRedo).toBe(true);
+
+    const fresh = await store.getState().deleteAllResumes();
+
+    expect(fresh.id).not.toBe(firstId);
+    expect(fresh.id).not.toBe(second.id);
+    expect(fresh.name).toBe("CV Baru");
+    expect(fresh.header.fullName).toBe("");
+    expect(store.getState().resumes).toHaveLength(1);
+    expect(store.getState().activeResumeId).toBe(fresh.id);
+    expect(store.getState().resume.id).toBe(fresh.id);
+    expect(Object.keys(store.getState().resumesById)).toEqual([fresh.id]);
+    expect(store.getState().canUndo).toBe(false);
+    expect(store.getState().canRedo).toBe(false);
+  });
 });
 
 describe("Undo / Redo", () => {

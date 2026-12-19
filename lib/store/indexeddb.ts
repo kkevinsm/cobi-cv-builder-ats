@@ -107,6 +107,32 @@ export async function deleteResumeFromIndexedDb(id: string): Promise<void> {
   });
 }
 
+export async function clearAllResumesFromIndexedDb(): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction([STORE_NAME, META_STORE_NAME], "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    const metaStore = tx.objectStore(META_STORE_NAME);
+
+    const clearReq = store.clear();
+    clearReq.onerror = () =>
+      reject(clearReq.error ?? new Error("Failed to clear resumes from IndexedDB"));
+
+    const metaReq = metaStore.delete(ACTIVE_ID_KEY);
+    metaReq.onerror = () =>
+      reject(metaReq.error ?? new Error("Failed to clear active resume ID from IndexedDB"));
+
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    tx.onerror = () => {
+      db.close();
+      reject(tx.error ?? new Error("IndexedDB transaction error"));
+    };
+  });
+}
+
 export async function loadAllResumesFromIndexedDb(): Promise<LoadedResumesResult> {
   const db = await openDb();
   return new Promise((resolve, reject) => {

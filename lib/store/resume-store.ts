@@ -16,6 +16,10 @@ import {
   createSectionFromTemplate,
   type SectionTemplateId,
 } from "@/lib/schema/templates";
+import {
+  clearAllResumesFromIndexedDb,
+  saveResumeToIndexedDb,
+} from "@/lib/store/indexeddb";
 import kevinFixture from "@/fixtures/kevin-v13-swe.json";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
@@ -160,6 +164,7 @@ export type ResumeStoreState = {
   duplicateResume: (id: string) => Resume | null;
   renameResume: (id: string, name: string) => void;
   deleteResume: (id: string) => boolean;
+  deleteAllResumes: () => Promise<Resume>;
   switchResume: (id: string) => boolean;
 
   updateName: (name: string) => void;
@@ -483,6 +488,38 @@ export function createResumeStore(initialResume?: Resume) {
           });
         }
         return true;
+      },
+
+      deleteAllResumes: async () => {
+        let dbFailed = false;
+        if (typeof indexedDB !== "undefined") {
+          try {
+            await clearAllResumesFromIndexedDb();
+          } catch {
+            dbFailed = true;
+          }
+        }
+
+        const fresh = createEmptyResume();
+        if (typeof indexedDB !== "undefined" && !dbFailed) {
+          try {
+            await saveResumeToIndexedDb(fresh, true);
+          } catch {
+            dbFailed = true;
+          }
+        }
+
+        resetHistory();
+        set({
+          resume: fresh,
+          activeResumeId: fresh.id,
+          resumes: [toMeta(fresh)],
+          resumesById: { [fresh.id]: fresh },
+          canUndo: false,
+          canRedo: false,
+          saveStatus: dbFailed ? "error" : "saved",
+        });
+        return fresh;
       },
 
       switchResume: (id) => {

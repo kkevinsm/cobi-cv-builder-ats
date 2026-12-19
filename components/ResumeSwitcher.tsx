@@ -12,10 +12,12 @@ export function ResumeSwitcher() {
   const duplicateResume = useResumeStore((s) => s.duplicateResume);
   const renameResume = useResumeStore((s) => s.renameResume);
   const deleteResume = useResumeStore((s) => s.deleteResume);
+  const deleteAllResumes = useResumeStore((s) => s.deleteAllResumes);
   const switchResume = useResumeStore((s) => s.switchResume);
 
   const [open, setOpen] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<null | "delete-one" | "delete-all">(null);
+  const [isDeletingAll, setIsDeletingAll] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -31,15 +33,15 @@ export function ResumeSwitcher() {
     const handleOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
-        setConfirmDelete(false);
+        setConfirmAction(null);
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        if (confirmDelete) {
-          setConfirmDelete(false);
+        if (confirmAction !== null) {
+          setConfirmAction(null);
         } else {
           setOpen(false);
           triggerRef.current?.focus();
@@ -53,12 +55,12 @@ export function ResumeSwitcher() {
       document.removeEventListener("mousedown", handleOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, confirmDelete]);
+  }, [open, confirmAction]);
 
   const handleToggle = () => {
     setOpen((prev) => {
       const next = !prev;
-      if (!next) setConfirmDelete(false);
+      if (!next) setConfirmAction(null);
       return next;
     });
   };
@@ -115,7 +117,7 @@ export function ResumeSwitcher() {
                     type="button"
                     onClick={() => {
                       switchResume(item.id);
-                      setConfirmDelete(false);
+                      setConfirmAction(null);
                       setOpen(false);
                     }}
                     aria-current={isActive ? "true" : undefined}
@@ -140,7 +142,7 @@ export function ResumeSwitcher() {
               type="button"
               onClick={() => {
                 createResume();
-                setConfirmDelete(false);
+                setConfirmAction(null);
                 setOpen(false);
               }}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary"
@@ -153,7 +155,7 @@ export function ResumeSwitcher() {
               type="button"
               onClick={() => {
                 duplicateResume(activeResumeId);
-                setConfirmDelete(false);
+                setConfirmAction(null);
                 setOpen(false);
               }}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary"
@@ -162,11 +164,11 @@ export function ResumeSwitcher() {
               <span>Duplikasi</span>
             </button>
 
-            {!confirmDelete ? (
+            {confirmAction !== "delete-one" ? (
               <button
                 type="button"
-                disabled={!canDelete}
-                onClick={() => setConfirmDelete(true)}
+                disabled={!canDelete || isDeletingAll}
+                onClick={() => setConfirmAction("delete-one")}
                 title={canDelete ? "Hapus CV aktif" : "Minimal harus ada satu CV"}
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-danger transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
               >
@@ -185,7 +187,7 @@ export function ResumeSwitcher() {
                 <div className="flex items-center justify-end gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setConfirmDelete(false)}
+                    onClick={() => setConfirmAction(null)}
                     className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     Batal
@@ -194,12 +196,61 @@ export function ResumeSwitcher() {
                     type="button"
                     onClick={() => {
                       deleteResume(activeResumeId);
-                      setConfirmDelete(false);
+                      setConfirmAction(null);
                       setOpen(false);
                     }}
                     className="rounded-md bg-danger px-2.5 py-1 text-xs font-medium text-primary-fg hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     Ya, hapus
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {confirmAction !== "delete-all" ? (
+              <button
+                type="button"
+                disabled={isDeletingAll}
+                onClick={() => setConfirmAction("delete-all")}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-danger transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                <span>Hapus semua CV</span>
+              </button>
+            ) : (
+              <div
+                role="alertdialog"
+                aria-label="Konfirmasi hapus semua CV"
+                className="rounded-lg border border-border bg-surface-2 p-2"
+              >
+                <p className="mb-2 text-xs text-text">
+                  Semua CV di perangkat ini akan terhapus dan tidak bisa dikembalikan. Satu CV kosong baru akan dibuat.
+                </p>
+                <div className="flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    disabled={isDeletingAll}
+                    onClick={() => setConfirmAction(null)}
+                    className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isDeletingAll}
+                    onClick={async () => {
+                      setIsDeletingAll(true);
+                      try {
+                        await deleteAllResumes();
+                        setConfirmAction(null);
+                        setOpen(false);
+                      } finally {
+                        setIsDeletingAll(false);
+                      }
+                    }}
+                    className="rounded-md bg-danger px-2.5 py-1 text-xs font-medium text-primary-fg hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Ya, hapus semua
                   </button>
                 </div>
               </div>
