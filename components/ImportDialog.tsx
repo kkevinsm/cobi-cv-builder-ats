@@ -9,12 +9,16 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import type { Block, Resume } from "@/lib/schema/resume";
+import type { Block, EntryBlock, Resume } from "@/lib/schema/resume";
+import { createId } from "@/lib/schema/templates";
 import { useResumeStore } from "@/lib/store/resume-store";
 import { extractPdfText } from "@/lib/import/pdf-text";
 import { ocrImage, ocrPdfPages } from "@/lib/import/ocr";
 import { extractDocxText } from "@/lib/import/docx-text";
-import { parseResumeText } from "@/lib/import/heuristic-parser";
+import {
+  parseResumeTextWithWarnings,
+  type ImportWarning,
+} from "@/lib/import/heuristic-parser";
 
 type ImportDialogProps = {
   open: boolean;
@@ -75,6 +79,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
   const [usedOcr, setUsedOcr] = useState(false);
   const [rawText, setRawText] = useState("");
   const [parsedResume, setParsedResume] = useState<Resume | null>(null);
+  const [warnings, setWarnings] = useState<ImportWarning[]>([]);
   const [confirmOverwrite, setConfirmOverwrite] = useState(false);
 
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -94,6 +99,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
     setUsedOcr(false);
     setRawText("");
     setParsedResume(null);
+    setWarnings([]);
     setConfirmOverwrite(false);
   }, []);
 
@@ -248,10 +254,15 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
         return;
       }
 
-      const structured = parseResumeText(extractedText, getBaseFileName(file.name));
+      const { resume: structured, warnings: parsedWarnings } =
+        parseResumeTextWithWarnings(extractedText, {
+          resumeName: getBaseFileName(file.name),
+          fromOcr: ocrUsed,
+        });
       setUsedOcr(ocrUsed);
       setRawText(extractedText);
       setParsedResume(structured);
+      setWarnings(parsedWarnings);
       setStage("review");
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
@@ -274,8 +285,101 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
 
   const handleReparse = () => {
     if (!rawText.trim()) return;
-    const updated = parseResumeText(rawText, getBaseFileName(fileName));
+    const { resume: updated, warnings: updatedWarnings } =
+      parseResumeTextWithWarnings(rawText, {
+        resumeName: getBaseFileName(fileName),
+        fromOcr: usedOcr,
+      });
     setParsedResume(updated);
+    setWarnings(updatedWarnings);
+  };
+
+  const handleMergeSectionUp = (sectionIndex: number) => {
+    if (!parsedResume || sectionIndex <= 0) return;
+    const target = parsedResume.sections[sectionIndex - 1];
+    const source = parsedResume.sections[sectionIndex];
+    if (!target || !source) return;
+
+    let addedBlocks: Block[];
+    let createdUndatedEntry: EntryBlock | null = null;
+
+    if (source.blocks[0]?.type === "entry") {
+      addedBlocks = source.blocks;
+    } else {
+      const bullets: Array<{ id: string; text: string }> = [];
+      let subtitle: string | undefined;
+      const trailingBlocks: Block[] = [];
+
+      source.blocks.forEach((blk, idx) => {
+        if (
+          idx === 0 &&
+          blk.type === "paragraph" &&
+          blk.text.length <= 70 &&
+          !blk.text.endsWith(".")
+        ) {
+          subtitle = blk.text;
+        } else if (blk.type === "paragraph" || blk.type === "bullet") {
+          bullets.push({ id: createId("bul"), text: blk.text });
+        } else {
+          trailingBlocks.push(blk);
+        }
+      });
+
+      createdUndatedEntry = {
+        id: createId("blk"),
+        type: "entry",
+        title: source.title,
+        ...(subtitle ? { subtitle } : {}),
+        start: "",
+        end: "",
+        current: false,
+        bullets,
+      };
+      addedBlocks = [createdUndatedEntry, ...trailingBlocks];
+    }
+
+    const updatedSections = parsedResume.sections
+      .map((sec, idx) =>
+        idx === sectionIndex - 1
+          ? { ...sec, blocks: [...sec.blocks, ...addedBlocks] }
+          : sec
+      )
+      .filter((_, idx) => idx !== sectionIndex);
+
+    setParsedResume({
+      ...parsedResume,
+      sections: updatedSections,
+    });
+
+    setWarnings((prev) => {
+      const filtered = prev
+        .filter(
+          (w) =>
+            !(w.sectionId === source.id && w.kind === "unknown_section") &&
+            !(createdUndatedEntry && w.sectionId === source.id)
+        )
+        .map((w) => (w.sectionId === source.id ? { ...w, sectionId: target.id } : w));
+
+      if (createdUndatedEntry) {
+        filtered.push({
+          id: createId("warn"),
+          kind: "undated_entry",
+          message: "Entri tanpa tanggal",
+          sectionId: target.id,
+          blockId: createdUndatedEntry.id,
+        });
+        if (createdUndatedEntry.bullets.length === 0) {
+          filtered.push({
+            id: createId("warn"),
+            kind: "empty_bullets",
+            message: "Entri tanpa bullet/deskripsi",
+            sectionId: target.id,
+            blockId: createdUndatedEntry.id,
+          });
+        }
+      }
+      return filtered;
+    });
   };
 
   const handleApplyResume = () => {
@@ -469,13 +573,21 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
 
                 {/* Right column: structured sections preview */}
                 <div className="flex flex-col rounded-lg border border-border bg-surface-2 p-3">
-                  <div className="mb-2 flex items-center justify-between">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-text">
                       Hasil Susunan ({parsedResume.sections.length} section)
                     </span>
-                    <span className="text-xs text-text-muted">
-                      {parsedResume.style.locale.toUpperCase()}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {warnings.length > 0 ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning tabular-nums">
+                          <AlertTriangle className="h-3 w-3" />
+                          <span>{warnings.length} perlu dicek</span>
+                        </span>
+                      ) : null}
+                      <span className="text-xs text-text-muted">
+                        {parsedResume.style.locale.toUpperCase()}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="max-h-[360px] flex-1 space-y-2.5 overflow-y-auto pr-1">
@@ -508,33 +620,93 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
                         &quot;Susun ulang&quot;.
                       </p>
                     ) : (
-                      parsedResume.sections.map((section) => (
-                        <div
-                          key={section.id}
-                          className="rounded-md border border-border bg-surface p-2.5"
-                        >
-                          <div className="mb-1 flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-text">
-                              {section.title}
-                            </span>
-                            <span className="rounded bg-primary-soft px-1.5 py-0.5 text-[11px] font-medium text-primary tabular-nums">
-                              {section.blocks.length} blok
-                            </span>
-                          </div>
-                          <ul className="space-y-1 text-xs text-text-muted">
-                            {section.blocks.slice(0, 4).map((block) => (
-                              <li key={block.id} className="truncate">
-                                {summarizeBlock(block)}
-                              </li>
-                            ))}
-                            {section.blocks.length > 4 ? (
-                              <li className="text-[11px] italic">
-                                +{section.blocks.length - 4} blok lainnya
-                              </li>
+                      parsedResume.sections.map((section, secIndex) => {
+                        const sectionLevelWarnings = warnings.filter(
+                          (w) => w.sectionId === section.id && !w.blockId
+                        );
+                        const blockWarningsMap = new Map<string, ImportWarning[]>();
+                        let blockWarningCount = 0;
+                        for (const w of warnings) {
+                          if (w.sectionId === section.id && w.blockId) {
+                            const list = blockWarningsMap.get(w.blockId) ?? [];
+                            list.push(w);
+                            blockWarningsMap.set(w.blockId, list);
+                            blockWarningCount += 1;
+                          }
+                        }
+                        const totalSecWarnings =
+                          sectionLevelWarnings.length + blockWarningCount;
+                        const canMergeUp =
+                          secIndex > 0 &&
+                          sectionLevelWarnings.some((w) => w.canMergeUp);
+
+                        return (
+                          <div
+                            key={section.id}
+                            className="rounded-md border border-border bg-surface p-2.5"
+                          >
+                            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-text">
+                                {section.title}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                {totalSecWarnings > 0 ? (
+                                  <span className="inline-flex items-center gap-1 rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-[11px] font-medium text-warning">
+                                    <AlertTriangle className="h-3 w-3" />
+                                    <span>Perlu dicek</span>
+                                  </span>
+                                ) : null}
+                                <span className="rounded bg-primary-soft px-1.5 py-0.5 text-[11px] font-medium text-primary tabular-nums">
+                                  {section.blocks.length} blok
+                                </span>
+                              </div>
+                            </div>
+
+                            {sectionLevelWarnings.length > 0 ? (
+                              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 rounded bg-warning/10 px-2 py-1 text-[11px] text-warning">
+                                <span>
+                                  {sectionLevelWarnings.map((w) => w.message).join(" · ")}
+                                </span>
+                                {canMergeUp ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMergeSectionUp(secIndex)}
+                                    className="rounded border border-warning/40 bg-surface px-1.5 py-0.5 text-[11px] font-medium text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                  >
+                                    Gabungkan dengan section di atasnya
+                                  </button>
+                                ) : null}
+                              </div>
                             ) : null}
-                          </ul>
-                        </div>
-                      ))
+
+                            <ul className="space-y-1 text-xs text-text-muted">
+                              {section.blocks.slice(0, 6).map((block) => {
+                                const blkWarnings = blockWarningsMap.get(block.id) ?? [];
+                                return (
+                                  <li key={block.id} className="space-y-0.5">
+                                    <div className="truncate">{summarizeBlock(block)}</div>
+                                    {blkWarnings.length > 0 ? (
+                                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-warning">
+                                        <span className="inline-flex items-center gap-0.5 rounded border border-warning/30 bg-warning/10 px-1 py-0.2 font-medium">
+                                          Perlu dicek:
+                                        </span>
+                                        <span>
+                                          {blkWarnings.map((w) => w.message).join(" · ")}
+                                        </span>
+                                      </div>
+                                    ) : null}
+                                  </li>
+                                );
+                              })}
+                              {section.blocks.length > 6 ? (
+                                <li className="text-[11px] italic">
+                                  +{section.blocks.length - 6} blok lainnya
+                                </li>
+                              ) : null}
+                            </ul>
+                          </div>
+                        );
+                      })
                     )}
                   </div>
                 </div>

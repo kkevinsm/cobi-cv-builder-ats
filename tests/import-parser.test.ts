@@ -3,9 +3,11 @@ import path from "path";
 import { describe, expect, it } from "vitest";
 import { parseResume } from "@/lib/schema/resume";
 import {
+  getCanonicalSection,
   normalizeSingleDate,
   parseDateRange,
   parseResumeText,
+  parseResumeTextWithWarnings,
 } from "@/lib/import/heuristic-parser";
 
 function readImportFixture(filename: string): string {
@@ -205,5 +207,88 @@ describe("Heuristic CV parser", () => {
         }
       }
     }
+  });
+
+  it("maps slash-separated and variant headings to canonical section kinds", () => {
+    expect(getCanonicalSection("COMMITTEE/VOLUNTEER EXPERIENCE")).toBe("organisations");
+    expect(getCanonicalSection("EDUCATION LEVEL")).toBe("education");
+    expect(getCanonicalSection("ORGANISATION EXPERIENCES")).toBe("organisations");
+    expect(getCanonicalSection("RESEARCH PROJECT")).toBe("projects");
+    expect(getCanonicalSection("PUBLIC SPEAKING")).toBeNull();
+  });
+
+  it("parses undated entries in volunteer/project sections without splitting ALL-CAPS events", () => {
+    const raw = readImportFixture("cv-undated-entries.txt");
+    const { resume, warnings } = parseResumeTextWithWarnings(raw, {
+      resumeName: "cv-undated",
+    });
+
+    expect(resume.header.fullName).toBe("Nadia Kusuma");
+    expect(resume.sections.map((s) => s.title)).toEqual([
+      "EDUCATION LEVEL",
+      "COMMITTEE/VOLUNTEER EXPERIENCE",
+      "RESEARCH PROJECT",
+    ]);
+
+    const committee = resume.sections[1];
+    expect(committee.blocks).toHaveLength(3);
+    expect(committee.blocks[0]).toMatchObject({
+      type: "entry",
+      title: "Future Energy Summit 2024 (FUTUREST) by SRE ITS",
+      subtitle: "Manager of Media Production Division",
+      start: "",
+      end: "",
+      current: false,
+    });
+    if (committee.blocks[0].type === "entry") {
+      expect(committee.blocks[0].bullets).toHaveLength(1);
+      expect(committee.blocks[0].bullets[0].text).toContain("successfully attended by 1500+ participants.");
+    }
+
+    expect(committee.blocks[1]).toMatchObject({
+      type: "entry",
+      title: "INI LHO ITS! 2024",
+      subtitle: "Staff of Media Production Division",
+    });
+    expect(committee.blocks[2]).toMatchObject({
+      type: "entry",
+      title: "GERIGI ITS 2024",
+      subtitle: "Staff of Creative Documentation Division",
+    });
+
+    const project = resume.sections[2];
+    expect(project.blocks).toHaveLength(1);
+    expect(project.blocks[0]).toMatchObject({
+      type: "entry",
+      title: "Autonomous Drone Navigation",
+      subtitle: "Lead Computer Vision Researcher",
+    });
+
+    // Undated entries must produce undated_entry warnings, and none of the 3 sections are unknown
+    expect(warnings.some((w) => w.kind === "undated_entry")).toBe(true);
+    expect(warnings.some((w) => w.kind === "unknown_section")).toBe(false);
+  });
+
+  it("emits review warnings for OCR, unknown sections, empty bullets, ambiguous dates, and paragraphs in entry sections", () => {
+    const sample = [
+      "Dewi Lestari",
+      "dewi@example.com",
+      "",
+      "WORK EXPERIENCE",
+      "Random unattached line in experience section.",
+      "Software Engineer | 13/2024 - 05/2025",
+      "",
+      "CUSTOM HOBBY SECTION",
+      "Reading technical blogs.",
+    ].join("\n");
+
+    const { warnings } = parseResumeTextWithWarnings(sample, { fromOcr: true });
+    const kinds = new Set(warnings.map((w) => w.kind));
+
+    expect(kinds.has("from_ocr")).toBe(true);
+    expect(kinds.has("ambiguous_date")).toBe(true);
+    expect(kinds.has("empty_bullets")).toBe(true);
+    expect(kinds.has("paragraph_in_entry_section")).toBe(true);
+    expect(kinds.has("unknown_section")).toBe(true);
   });
 });

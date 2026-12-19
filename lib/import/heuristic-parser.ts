@@ -161,6 +161,113 @@ const KNOWN_SECTION_TITLES: Record<string, string> = {
   referensi: "Referensi",
 };
 
+export type CanonicalSectionKind =
+  | "summary"
+  | "experience"
+  | "education"
+  | "projects"
+  | "skills"
+  | "organisations"
+  | "certifications"
+  | "achievements"
+  | "languages"
+  | "publications"
+  | "interests"
+  | "references";
+
+const CANONICAL_SECTION_KEYWORDS: Array<{
+  kind: CanonicalSectionKind;
+  pattern: RegExp;
+}> = [
+  {
+    kind: "organisations",
+    pattern:
+      /\b(organisasi|organisation|organisations|organization|organizations|panitia|committee|volunteer|volunteering|leadership|extracurricular|kepemimpinan)\b/i,
+  },
+  {
+    kind: "projects",
+    pattern: /\b(proyek|project|projects)\b/i,
+  },
+  {
+    kind: "experience",
+    pattern:
+      /\b(pengalaman|experience|experiences|internship|internships|employment|career|work\s+history|magang)\b/i,
+  },
+  {
+    kind: "education",
+    pattern: /\b(pendidikan|education|educational|academic)\b/i,
+  },
+  {
+    kind: "skills",
+    pattern: /\b(keahlian|kemampuan|keterampilan|skills?|competencies)\b/i,
+  },
+  {
+    kind: "summary",
+    pattern: /\b(ringkasan|profil|summary|profile|about|objective|tentang\s+saya)\b/i,
+  },
+  {
+    kind: "certifications",
+    pattern: /\b(sertifikasi|sertifikat|certifications?|certificates?|licenses?)\b/i,
+  },
+  {
+    kind: "achievements",
+    pattern: /\b(prestasi|penghargaan|pencapaian|achievements?|awards?|honors?)\b/i,
+  },
+  {
+    kind: "languages",
+    pattern: /\b(bahasa|languages?)\b/i,
+  },
+  {
+    kind: "publications",
+    pattern: /\b(publikasi|publications?)\b/i,
+  },
+  {
+    kind: "interests",
+    pattern: /\b(minat|interests?)\b/i,
+  },
+  {
+    kind: "references",
+    pattern: /\b(referensi|references?)\b/i,
+  },
+];
+
+const ENTRY_SECTION_KINDS = new Set<CanonicalSectionKind>([
+  "experience",
+  "organisations",
+  "projects",
+  "education",
+]);
+
+const UNDATED_ENTRY_SECTION_KINDS = new Set<CanonicalSectionKind>([
+  "experience",
+  "organisations",
+  "projects",
+]);
+
+/**
+ * Map a section heading (including slash-separated variants like "COMMITTEE/VOLUNTEER EXPERIENCE"
+ * or "EDUCATION LEVEL") to a canonical section category for parser behavior.
+ */
+export function getCanonicalSection(title: string): CanonicalSectionKind | null {
+  const key = normalizeHeadingKey(title);
+  if (!key) return null;
+
+  const segments = key
+    .split(/[/&,]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  for (const segment of [key, ...segments]) {
+    for (const { kind, pattern } of CANONICAL_SECTION_KEYWORDS) {
+      if (pattern.test(segment)) {
+        return kind;
+      }
+    }
+  }
+
+  return null;
+}
+
 const EMAIL_REGEX = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const PHONE_REGEX =
   /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)\d{3,4}[\s.-]?\d{3,5}(?:[\s.-]?\d{2,4})?/;
@@ -254,10 +361,64 @@ function normalizeHeadingKey(line: string): string {
     .toLowerCase();
 }
 
+export type ImportWarningKind =
+  | "undated_entry"
+  | "unknown_section"
+  | "empty_bullets"
+  | "ambiguous_date"
+  | "paragraph_in_entry_section"
+  | "from_ocr";
+
+export type ImportWarning = {
+  id: string;
+  kind: ImportWarningKind;
+  message: string;
+  sectionId?: string;
+  blockId?: string;
+  canMergeUp?: boolean;
+};
+
+export type ParseResumeResult = {
+  resume: Resume;
+  warnings: ImportWarning[];
+};
+
+export type SectionHeadingContext = {
+  inEntrySection?: boolean;
+  nextNonEmptyLines?: string[];
+};
+
+function looksLikeRoleLine(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed || trimmed.length > 70 || trimmed.endsWith(".")) return false;
+  if (BULLET_PREFIX_REGEX.test(trimmed)) return false;
+  if (parseDateRange(trimmed, true)) return false;
+  if (trimmed.endsWith(":") && trimmed.length <= 60) return false;
+  if (isLikelyLabeledLine(trimmed)) return false;
+  if (/^[a-z(]/.test(trimmed)) return false;
+  const key = normalizeHeadingKey(trimmed);
+  if (key in KNOWN_SECTION_TITLES) return false;
+  return true;
+}
+
+function looksLikeDescriptionLine(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed) return false;
+  if (BULLET_PREFIX_REGEX.test(trimmed)) return true;
+  const key = normalizeHeadingKey(trimmed);
+  if (key in KNOWN_SECTION_TITLES) return false;
+  if (isLikelyLabeledLine(trimmed)) return false;
+  return /[.!?]$/.test(trimmed) || trimmed.length > 45 || trimmed.split(/\s+/).length >= 6;
+}
+
 /**
  * Determine whether a line is a CV section heading, returning the canonical or original title.
  */
-export function detectSectionHeading(line: string, lineIndex: number): string | null {
+export function detectSectionHeading(
+  line: string,
+  lineIndex: number,
+  context?: SectionHeadingContext
+): string | null {
   const trimmed = line.trim();
   if (!trimmed || lineIndex === 0) return null;
   if (BULLET_PREFIX_REGEX.test(trimmed)) return null;
@@ -288,6 +449,19 @@ export function detectSectionHeading(line: string, lineIndex: number): string | 
     !parseDateRange(stripped) &&
     !LABELED_LINE_REGEX.test(trimmed)
   ) {
+    const isKnownCanonical = getCanonicalSection(stripped) !== null;
+    if (!isKnownCanonical && context?.inEntrySection) {
+      // Inside an entry section, an ALL-CAPS event/project title followed by a role + description
+      // is an undated entry, not a new section heading.
+      const next1 = context.nextNonEmptyLines?.[0];
+      const next2 = context.nextNonEmptyLines?.[1];
+      if (next1 && next2 && looksLikeRoleLine(next1) && looksLikeDescriptionLine(next2)) {
+        return null;
+      }
+      if (/\b(?:19|20)\d{2}$/.test(stripped)) {
+        return null;
+      }
+    }
     return stripped;
   }
 
@@ -443,10 +617,66 @@ function isLikelyLabeledLine(text: string): { label: string; value: string } | n
   return { label, value };
 }
 
-function parseSectionBlocks(lines: string[]): Block[] {
+const SUSPICIOUS_DATE_REGEX =
+  /\b(?:(?:1[3-9]|[2-9]\d|00)\/\d{4}|(?:19|20)(?:\d[OlIS]|[OlIS]\d|[OlIS]{2})|(?:jan|feb|mar|apr|may|mei|jun|jul|agu|ags|sep|sept|oct|okt|nov|dec|des)[a-z.]*\s+[0-9OlIS]{4}\s*[-–—]\s*(?:\?+|\d{0,3}[a-z]*))/i;
+
+function findNextNonEmpty(
+  lines: string[],
+  fromIndex: number
+): { index: number; text: string } | null {
+  for (let idx = fromIndex; idx < lines.length; idx++) {
+    const text = lines[idx].trim();
+    if (text) return { index: idx, text };
+  }
+  return null;
+}
+
+function isUndatedEntryStart(
+  lines: string[],
+  index: number
+): { titleLine: string; roleIndex: number; roleLine: string } | null {
+  const line = lines[index].trim();
+  if (!line || line.length > 90 || line.endsWith(".")) return null;
+  if (BULLET_PREFIX_REGEX.test(line)) return null;
+  if (parseDateRange(line, true)) return null;
+  if (line.endsWith(":") && line.length <= 60) return null;
+  if (isLikelyLabeledLine(line)) return null;
+  if (/^[a-z(]/.test(line)) return null;
+
+  const next1 = findNextNonEmpty(lines, index + 1);
+  if (!next1 || next1.index - index > 2) return null;
+  if (!looksLikeRoleLine(next1.text)) return null;
+
+  const next2 = findNextNonEmpty(lines, next1.index + 1);
+  if (!next2 || next2.index - next1.index > 2) return null;
+  if (!looksLikeDescriptionLine(next2.text)) return null;
+
+  return {
+    titleLine: line,
+    roleIndex: next1.index,
+    roleLine: next1.text,
+  };
+}
+
+type ParseSectionBlocksResult = {
+  blocks: Block[];
+  ambiguousBlockIds: Set<string>;
+  hasAmbiguousDate: boolean;
+};
+
+function parseSectionBlocks(
+  lines: string[],
+  canonicalKind: CanonicalSectionKind | null = null
+): ParseSectionBlocksResult {
   const blocks: Block[] = [];
+  const ambiguousBlockIds = new Set<string>();
+  let hasAmbiguousDate = false;
   let currentEntry: EntryBlock | null = null;
   let expectingSubtitle = false;
+
+  const hasDatedEntry = lines.some((l) => Boolean(parseDateRange(l.trim(), true)));
+  const allowUndatedEntries =
+    hasDatedEntry || (canonicalKind !== null && UNDATED_ENTRY_SECTION_KINDS.has(canonicalKind));
 
   const appendParagraph = (text: string) => {
     const last = blocks[blocks.length - 1];
@@ -461,8 +691,8 @@ function parseSectionBlocks(lines: string[]): Block[] {
     }
   };
 
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
     if (!line) {
       expectingSubtitle = false;
       continue;
@@ -504,6 +734,8 @@ function parseSectionBlocks(lines: string[]): Block[] {
     const trailingDate = parseDateRange(line, true);
     if (trailingDate) {
       const leftText = line.slice(0, line.length - trailingDate.matchedText.length).trim();
+      const isPartialDate =
+        !trailingDate.start || (!trailingDate.end && !trailingDate.current);
 
       if (!leftText) {
         // Standalone date range: attach to previous paragraph/subheading if present
@@ -521,6 +753,10 @@ function parseSectionBlocks(lines: string[]): Block[] {
             current: trailingDate.current,
             bullets: [],
           };
+          if (isPartialDate) {
+            ambiguousBlockIds.add(entry.id);
+            hasAmbiguousDate = true;
+          }
           blocks.push(entry);
           currentEntry = entry;
           expectingSubtitle = true;
@@ -538,10 +774,19 @@ function parseSectionBlocks(lines: string[]): Block[] {
           current: trailingDate.current,
           bullets: [],
         };
+        if (isPartialDate) {
+          ambiguousBlockIds.add(entry.id);
+          hasAmbiguousDate = true;
+        }
         blocks.push(entry);
         currentEntry = entry;
         expectingSubtitle = true;
         continue;
+      }
+    } else if (SUSPICIOUS_DATE_REGEX.test(line)) {
+      hasAmbiguousDate = true;
+      if (currentEntry) {
+        ambiguousBlockIds.add(currentEntry.id);
       }
     }
 
@@ -593,6 +838,30 @@ function parseSectionBlocks(lines: string[]): Block[] {
       continue;
     }
 
+    // 5b. Undated entry pattern (title + role + sentence/bullet lines)
+    if (allowUndatedEntries) {
+      const undated = isUndatedEntryStart(lines, i);
+      if (undated) {
+        const { title, organization } = splitTitleAndOrg(undated.titleLine);
+        const entry: EntryBlock = {
+          id: createId("blk"),
+          type: "entry",
+          title,
+          ...(organization ? { organization } : {}),
+          subtitle: undated.roleLine,
+          start: "",
+          end: "",
+          current: false,
+          bullets: [],
+        };
+        blocks.push(entry);
+        currentEntry = entry;
+        expectingSubtitle = false;
+        i = undated.roleIndex;
+        continue;
+      }
+    }
+
     // 6a. Plain lines under an entry are its bullets (bullet glyphs are often lost in PDF text);
     // a line is a wrapped continuation when the previous bullet has no sentence end or this one starts lowercase.
     if (currentEntry) {
@@ -612,7 +881,7 @@ function parseSectionBlocks(lines: string[]): Block[] {
     appendParagraph(line);
   }
 
-  return blocks;
+  return { blocks, ambiguousBlockIds, hasAmbiguousDate };
 }
 
 function detectLocale(text: string): "en" | "id" {
@@ -621,23 +890,55 @@ function detectLocale(text: string): "en" | "id" {
   return idSignals.test(text) ? "id" : "en";
 }
 
+function collectNextNonEmptyLines(lines: string[], startIndex: number, count: number): string[] {
+  const result: string[] = [];
+  for (let i = startIndex; i < lines.length && result.length < count; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed) {
+      result.push(trimmed);
+    }
+  }
+  return result;
+}
+
+export type ParseResumeOptions = {
+  resumeName?: string;
+  fromOcr?: boolean;
+};
+
 /**
- * Heuristically parse extracted CV plain text into a valid Cobi Resume object.
- * Guarantees the returned object passes `parseResume`.
+ * Heuristically parse extracted CV plain text into a valid Cobi Resume object
+ * along with review warnings (without mutating the Resume schema).
  */
-export function parseResumeText(rawText: string, resumeName?: string): Resume {
+export function parseResumeTextWithWarnings(
+  rawText: string,
+  options: ParseResumeOptions = {}
+): ParseResumeResult {
   const lines = rawText.replace(/\r\n?/g, "\n").split("\n");
 
   const headerLines: string[] = [];
-  const rawSections: Array<{ title: string; lines: string[] }> = [];
-  let activeSection: { title: string; lines: string[] } | null = null;
+  const rawSections: Array<{ title: string; lines: string[]; canonicalKind: CanonicalSectionKind | null }> = [];
+  let activeSection: { title: string; lines: string[]; canonicalKind: CanonicalSectionKind | null } | null = null;
 
   for (let i = 0; i < lines.length; i++) {
     const trimmed = lines[i].trim();
-    const heading = detectSectionHeading(trimmed, i);
+    const activeInEntrySection = activeSection
+      ? (activeSection.canonicalKind !== null &&
+          ENTRY_SECTION_KINDS.has(activeSection.canonicalKind)) ||
+        activeSection.lines.some((l) => Boolean(parseDateRange(l, true)))
+      : false;
+
+    const heading = detectSectionHeading(trimmed, i, {
+      inEntrySection: activeInEntrySection,
+      nextNonEmptyLines: collectNextNonEmptyLines(lines, i + 1, 2),
+    });
 
     if (heading) {
-      activeSection = { title: heading, lines: [] };
+      activeSection = {
+        title: heading,
+        lines: [],
+        canonicalKind: getCanonicalSection(heading),
+      };
       rawSections.push(activeSection);
       continue;
     }
@@ -650,33 +951,123 @@ export function parseResumeText(rawText: string, resumeName?: string): Resume {
   }
 
   const header = parseHeaderLines(headerLines);
+  const warnings: ImportWarning[] = [];
 
-  // If no sections were detected at all, put any remaining body lines into a General section
-  const sections: Section[] = rawSections
-    .map((sec) => ({
-      id: createId("sec"),
-      title: sec.title,
-      visible: true,
-      blocks: parseSectionBlocks(sec.lines),
-    }))
-    .filter((sec) => sec.blocks.length > 0);
+  if (options.fromOcr) {
+    warnings.push({
+      id: createId("warn"),
+      kind: "from_ocr",
+      message: "Hasil ekstraksi OCR — periksa angka, tanggal, dan ejaan.",
+    });
+  }
 
-  if (sections.length === 0 && rawText.trim().length > 0) {
+  const parsedSections = rawSections
+    .map((sec) => {
+      const result = parseSectionBlocks(sec.lines, sec.canonicalKind);
+      return {
+        section: {
+          id: createId("sec"),
+          title: sec.title,
+          visible: true,
+          blocks: result.blocks,
+        } satisfies Section,
+        canonicalKind: sec.canonicalKind,
+        ambiguousBlockIds: result.ambiguousBlockIds,
+        hasAmbiguousDate: result.hasAmbiguousDate,
+      };
+    })
+    .filter((item) => item.section.blocks.length > 0);
+
+  if (parsedSections.length === 0 && rawText.trim().length > 0) {
     const fallbackLines = headerLines.slice(1).filter(Boolean);
     if (fallbackLines.length > 0) {
-      sections.push({
-        id: createId("sec"),
-        title: "Imported Content",
-        visible: true,
-        blocks: parseSectionBlocks(fallbackLines),
+      const result = parseSectionBlocks(fallbackLines, null);
+      parsedSections.push({
+        section: {
+          id: createId("sec"),
+          title: "Imported Content",
+          visible: true,
+          blocks: result.blocks,
+        },
+        canonicalKind: null,
+        ambiguousBlockIds: result.ambiguousBlockIds,
+        hasAmbiguousDate: result.hasAmbiguousDate,
       });
     }
   }
 
+  const sections: Section[] = parsedSections.map((item) => item.section);
+
+  parsedSections.forEach((item, secIndex) => {
+    const { section, canonicalKind, ambiguousBlockIds, hasAmbiguousDate } = item;
+    const isEntrySection =
+      (canonicalKind !== null && ENTRY_SECTION_KINDS.has(canonicalKind)) ||
+      section.blocks.some((b) => b.type === "entry");
+
+    if (canonicalKind === null) {
+      warnings.push({
+        id: createId("warn"),
+        kind: "unknown_section",
+        message: "Judul section tidak dikenali",
+        sectionId: section.id,
+        canMergeUp: secIndex > 0,
+      });
+    }
+
+    if (hasAmbiguousDate && ambiguousBlockIds.size === 0) {
+      warnings.push({
+        id: createId("warn"),
+        kind: "ambiguous_date",
+        message: "Ada format tanggal yang ambigu atau gagal diparse",
+        sectionId: section.id,
+      });
+    }
+
+    for (const block of section.blocks) {
+      if (block.type === "entry") {
+        if (!block.start && !block.end && !block.current) {
+          warnings.push({
+            id: createId("warn"),
+            kind: "undated_entry",
+            message: "Entri tanpa tanggal",
+            sectionId: section.id,
+            blockId: block.id,
+          });
+        }
+        if (block.bullets.length === 0) {
+          warnings.push({
+            id: createId("warn"),
+            kind: "empty_bullets",
+            message: "Entri tanpa bullet/deskripsi",
+            sectionId: section.id,
+            blockId: block.id,
+          });
+        }
+        if (ambiguousBlockIds.has(block.id)) {
+          warnings.push({
+            id: createId("warn"),
+            kind: "ambiguous_date",
+            message: "Tanggal ambigu atau gagal diparse",
+            sectionId: section.id,
+            blockId: block.id,
+          });
+        }
+      } else if (block.type === "paragraph" && isEntrySection) {
+        warnings.push({
+          id: createId("warn"),
+          kind: "paragraph_in_entry_section",
+          message: "Baris jatuh ke paragraf di section entri",
+          sectionId: section.id,
+          blockId: block.id,
+        });
+      }
+    }
+  });
+
   const candidate: Resume = {
     schemaVersion: 1,
     id: createId("res"),
-    name: resumeName?.trim() || header.fullName || "CV Impor",
+    name: options.resumeName?.trim() || header.fullName || "CV Impor",
     updatedAt: new Date().toISOString(),
     header,
     style: {
@@ -686,5 +1077,16 @@ export function parseResumeText(rawText: string, resumeName?: string): Resume {
     sections,
   };
 
-  return parseResume(candidate);
+  return {
+    resume: parseResume(candidate),
+    warnings,
+  };
+}
+
+/**
+ * Heuristically parse extracted CV plain text into a valid Cobi Resume object.
+ * Guarantees the returned object passes `parseResume`.
+ */
+export function parseResumeText(rawText: string, resumeName?: string): Resume {
+  return parseResumeTextWithWarnings(rawText, { resumeName }).resume;
 }

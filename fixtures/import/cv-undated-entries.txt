@@ -1,0 +1,27 @@
+Nadia Kusuma
+nadia.kusuma@example.com
++62 812-9988-7766
+Surabaya, Indonesia
+
+EDUCATION LEVEL
+B.Eng. in Informatics, Institut Teknologi Sepuluh Nopember
+2021 - 2025
+GPA: 3.91 / 4.00
+
+COMMITTEE/VOLUNTEER EXPERIENCE
+Future Energy Summit 2024 (FUTUREST) by SRE ITS
+Manager of Media Production Division
+Led a team of 8 people in the planning, coordination, and execution of visual content for an event
+successfully attended by 1500+ participants.
+INI LHO ITS! 2024
+Staff of Media Production Division
+Executed all aspects of content marketing for the event, producing
+high-quality, engaging promotional materials.
+GERIGI ITS 2024
+Staff of Creative Documentation Division
+Served as an editor, delivering event highlight reels within 24 hours.
+
+RESEARCH PROJECT
+Autonomous Drone Navigation
+Lead Computer Vision Researcher
+Built a real-time obstacle avoidance pipeline using stereo cameras and onboard inference.
