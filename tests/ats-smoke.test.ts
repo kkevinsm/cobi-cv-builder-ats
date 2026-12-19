@@ -1,0 +1,105 @@
+import path from "path";
+import { describe, expect, it } from "vitest";
+import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
+import { parseResume } from "@/lib/schema/resume";
+import { renderResumePdfBuffer } from "@/lib/render/pdf/render-pdf";
+import kevinFixture from "@/fixtures/kevin-v13-swe.json";
+import skillsFixture from "@/fixtures/skills-achievements.json";
+
+type ExtractedItem = {
+  str: string;
+  page: number;
+  x: number;
+  y: number;
+};
+
+async function extractPdfItems(buffer: Uint8Array): Promise<ExtractedItem[]> {
+  const loadingTask = pdfjsLib.getDocument({
+    data: new Uint8Array(buffer),
+    useWorkerFetch: false,
+  });
+  const doc = await loadingTask.promise;
+  const items: ExtractedItem[] = [];
+
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p);
+    const content = await page.getTextContent();
+    for (const raw of content.items) {
+      if ("str" in raw && raw.str.trim()) {
+        items.push({
+          str: raw.str,
+          page: p,
+          x: raw.transform[4],
+          y: raw.transform[5],
+        });
+      }
+    }
+  }
+
+  await loadingTask.destroy();
+  return items;
+}
+
+describe("ATS PDF smoke test", () => {
+  const fontsDir = path.join(process.cwd(), "public", "fonts");
+
+  it("renders kevin-v13-swe.json as a lightweight text PDF passing ATS checks", async () => {
+    const resume = parseResume(kevinFixture);
+    const bytes = await renderResumePdfBuffer(resume, fontsDir);
+
+    expect(bytes.byteLength).toBeGreaterThan(1000);
+    expect(bytes.byteLength).toBeLessThan(150 * 1024);
+
+    const items = await extractPdfItems(bytes);
+    const fullText = items.map((i) => i.str).join(" ");
+
+    // No replacement character U+FFFD
+    expect(fullText).not.toContain("\uFFFD");
+
+    // Key header & content strings appear
+    expect(fullText).toContain("Kevin Safrisal Maulana");
+    expect(fullText).toContain("kevin.maulana@example.com");
+    expect(fullText).toContain("github.com/kkevinsm");
+    expect(fullText).toContain("Software Engineer Intern, PT Teknologi Nusantara");
+    expect(fullText).toContain("Bachelor of Informatics, Institut Teknologi Sepuluh Nopember");
+    expect(fullText).toContain("Programming Languages:");
+
+    // Section order in extracted text matches resume.sections order
+    const sectionTitles = resume.sections
+      .filter((s) => s.visible)
+      .map((s) => s.title.toUpperCase());
+    let lastPos = -1;
+    for (const title of sectionTitles) {
+      const idx = fullText.indexOf(title);
+      expect(idx).toBeGreaterThan(lastPos);
+      lastPos = idx;
+    }
+
+    // Entry date appears on the same line (same page and y within 2pt) as entry title
+    const titleItem = items.find((i) => i.str.includes("Software Engineer Intern"));
+    const dateItem = items.find((i) => i.str.includes("Feb 2026 - Jul 2026"));
+    expect(titleItem).toBeDefined();
+    expect(dateItem).toBeDefined();
+    if (titleItem && dateItem) {
+      expect(titleItem.page).toBe(dateItem.page);
+      expect(Math.abs(titleItem.y - dateItem.y)).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("renders skills-achievements.json with all labeled lines and no U+FFFD", async () => {
+    const resume = parseResume(skillsFixture);
+    const bytes = await renderResumePdfBuffer(resume, fontsDir);
+    const items = await extractPdfItems(bytes);
+    const fullText = items.map((i) => i.str).join(" ");
+
+    expect(fullText).not.toContain("\uFFFD");
+    expect(fullText).toContain("Hard Skills/Technical:");
+    expect(fullText).toContain("Programming Languages:");
+    expect(fullText).toContain("Database Management:");
+    expect(fullText).toContain("Frameworks & Libraries:");
+    expect(fullText).toContain("Soft Skills:");
+    expect(fullText).toContain("Languages:");
+    expect(fullText).toContain("Achievement:");
+    expect(fullText).toContain("Participant:");
+  });
+});
