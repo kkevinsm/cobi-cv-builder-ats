@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture_skills_achievements",
+  "name": "Skills & Achievements Fixture",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "header": {
+    "fullName": "Kevin Safrisal Maulana",
+    "location": "Surabaya, Indonesia",
+    "phone": "+62 812-0000-0000",
+    "email": "kevin@example.com",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "github.com/kkevinsm"
+      }
+    ]
+  },
+  "style": {
+    "font": "carlito",
+    "bodySize": 10,
+    "nameSize": 16,
+    "headingSize": 10.5,
+    "align": "left",
+    "lineHeight": 1.15,
+    "marginIn": 0.65,
+    "paper": "A4",
+    "dateFormat": "MMM YYYY",
+    "locale": "en",
+    "headingCase": "upper"
+  },
+  "sections": [
+    {
+      "id": "sec_skills_ach",
+      "title": "Skills, Achievements & Other Experience",
+      "visible": true,
+      "blocks": [
+        {
+          "id": "blk_sub_1",
+          "type": "subheading",
+          "text": "Hard Skills/Technical:"
+        },
+        {
+          "id": "blk_lbl_1",
+          "type": "labeledLine",
+          "label": "Programming Languages",
+          "value": "TypeScript, JavaScript, Python, Go, SQL, PHP",
+          "bulleted": true
+        },
+        {
+          "id": "blk_lbl_2",
+          "type": "labeledLine",
+          "label": "Database Management",
+          "value": "MySQL, PostgreSQL, Redis, MongoDB",
+          "bulleted": true
+        },
+        {
+          "id": "blk_lbl_3",
+          "type": "labeledLine",
+          "label": "Frameworks & Libraries",
+          "value": "Laravel, Next.JS, React, Express, Tailwind CSS",
+          "bulleted": true
+        },
+        {
+          "id": "blk_lbl_4",
+          "type": "labeledLine",
+          "label": "Soft Skills",
+          "value": "Collaborative, Leadership, Problem Solving, Technical Communication",
+          "bulleted": false
+        },
+        {
+          "id": "blk_lbl_5",
+          "type": "labeledLine",
+          "label": "Languages",
+          "value": "Indonesia (Native proficiency), English (Professional working proficiency)",
+          "bulleted": false
+        },
+        {
+          "id": "blk_lbl_6",
+          "type": "labeledLine",
+          "label": "Achievement",
+          "value": "1st Winner: Final Project Showcase 2025 with an accessible web-based document analysis platform evaluated by industry judges",
+          "bulleted": false
+        },
+        {
+          "id": "blk_lbl_7",
+          "type": "labeledLine",
+          "label": "Participant",
+          "value": "LIGA PKM VGK ITS 2024 with \"Smart Urban Drainage Monitoring Prototype\"",
+          "bulleted": false
+        }
+      ]
+    }
+  ]
+}

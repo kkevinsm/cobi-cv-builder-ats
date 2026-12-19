@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture_kevin_v13_swe",
+  "name": "SWE 2026",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "header": {
+    "fullName": "Kevin Safrisal Maulana",
+    "headline": "Software Engineer",
+    "location": "Surabaya, Indonesia",
+    "phone": "+62 812-0000-0000",
+    "email": "kevin.maulana@example.com",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "url": "linkedin.com/in/kevin-example"
+      },
+      {
+        "label": "GitHub",
+        "url": "github.com/kkevinsm"
+      }
+    ]
+  },
+  "style": {
+    "font": "carlito",
+    "bodySize": 10,
+    "nameSize": 16,
+    "headingSize": 10.5,
+    "align": "left",
+    "lineHeight": 1.15,
+    "marginIn": 0.65,
+    "paper": "A4",
+    "dateFormat": "MMM YYYY",
+    "locale": "en",
+    "headingCase": "upper"
+  },
+  "sections": [
+    {
+      "id": "sec_summary",
+      "title": "Summary",
+      "visible": true,
+      "blocks": [
+        {
+          "id": "blk_sum_1",
+          "type": "paragraph",
+          "text": "Final-year Informatics student focused on full-stack web engineering with **TypeScript**, **Next.js**, and **PostgreSQL**. Experienced in building reliable backend services, responsive interfaces, and automated testing pipelines."
+        }
+      ]
+    },
+    {
+      "id": "sec_exp",
+      "title": "Work Experience",
+      "visible": true,
+      "blocks": [
+        {
+          "id": "blk_exp_1",
+          "type": "entry",
+          "title": "Software Engineer Intern",
+          "organization": "PT Teknologi Nusantara",
+          "location": "Jakarta, Indonesia",
+          "start": "2026-02",
+          "end": "2026-07",
+          "current": false,
+          "subtitle": "Backend & Platform Team",
+          "bullets": [
+            {
+              "id": "bul_exp_1_1",
+              "text": "Designed and shipped REST API endpoints in **Go** and **PostgreSQL** serving internal reporting workflows, reducing query latency by 35%."
+            },
+            {
+              "id": "bul_exp_1_2",
+              "text": "Added integration tests and CI checks in GitHub Actions, increasing automated coverage across core billing modules."
+            }
+          ]
+        },
+        {
+          "id": "blk_exp_2",
+          "type": "entry",
+          "title": "Frontend Developer Intern",
+          "organization": "Studio Digital Karya",
+          "location": "Surabaya, Indonesia",
+          "start": "2025-06",
+          "end": "2025-12",
+          "current": false,
+          "subtitle": "Web Product Team",
+          "bullets": [
+            {
+              "id": "bul_exp_2_1",
+              "text": "Built interactive dashboard views using **React**, **TypeScript**, and **Tailwind CSS** with full keyboard navigation support."
+            },
+            {
+              "id": "bul_exp_2_2",
+              "text": "Collaborated with product designers to standardize form validation and accessible error states across 12 pages."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_edu",
+      "title": "Education",
+      "visible": true,
+      "blocks": [
+        {
+          "id": "blk_edu_1",
+          "type": "entry",
+          "title": "Bachelor of Informatics",
+          "organization": "Institut Teknologi Sepuluh Nopember",
+          "location": "Surabaya, Indonesia",
+          "start": "2022-08",
+          "end": "",
+          "current": true,
+          "subtitle": "GPA: 3.85 / 4.00",
+          "bullets": [
+            {
+              "id": "bul_edu_1_1",
+              "text": "Relevant coursework: Data Structures, Algorithms, Database Systems, Distributed Systems, Software Engineering."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_proj",
+      "title": "Projects",
+      "visible": true,
+      "blocks": [
+        {
+          "id": "blk_proj_1",
+          "type": "entry",
+          "title": "Cobi - ATS CV Builder",
+          "organization": "Open Source Project",
+          "location": "",
+          "start": "2026-09",
+          "end": "",
+          "current": true,
+          "subtitle": "Next.js, TypeScript, React-PDF, Zustand",
+          "bullets": [
+            {
+              "id": "bul_proj_1_1",
+              "text": "Engineered a client-side resume builder with a unified Web Worker PDF renderer and drag-and-drop section ordering."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_skills",
+      "title": "Skills, Achievements & Other Experience",
+      "visible": true,
+      "blocks": [
+        {
+          "id": "blk_sk_sub",
+          "type": "subheading",
+          "text": "Hard Skills/Technical:"
+        },
+        {
+          "id": "blk_sk_1",
+          "type": "labeledLine",
+          "label": "Programming Languages",
+          "value": "TypeScript, JavaScript, Python, Go, SQL, PHP",
+          "bulleted": true
+        },
+        {
+          "id": "blk_sk_2",
+          "type": "labeledLine",
+          "label": "Database Management",
+          "value": "MySQL, PostgreSQL, Redis, MongoDB",
+          "bulleted": true
+        },
+        {
+          "id": "blk_sk_3",
+          "type": "labeledLine",
+          "label": "Frameworks & Libraries",
+          "value": "Laravel, Next.JS, React, Express, Tailwind CSS",
+          "bulleted": true
+        },
+        {
+          "id": "blk_sk_4",
+          "type": "labeledLine",
+          "label": "Soft Skills",
+          "value": "Collaborative, Leadership, Problem Solving, Technical Communication",
+          "bulleted": false
+        },
+        {
+          "id": "blk_sk_5",
+          "type": "labeledLine",
+          "label": "Languages",
+          "value": "Indonesia (Native proficiency), English (Professional working proficiency)",
+          "bulleted": false
+        },
+        {
+          "id": "blk_sk_6",
+          "type": "labeledLine",
+          "label": "Achievement",
+          "value": "1st Winner: Final Project Showcase 2025 with an accessible web-based document analysis platform",
+          "bulleted": false
+        },
+        {
+          "id": "blk_sk_7",
+          "type": "labeledLine",
+          "label": "Participant",
+          "value": "LIGA PKM VGK ITS 2024 with \"Smart Urban Drainage Monitoring Prototype\"",
+          "bulleted": false
+        }
+      ]
+    }
+  ]
+}
