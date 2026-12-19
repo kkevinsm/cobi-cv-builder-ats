@@ -72,6 +72,7 @@ export type ResumeStoreState = {
   setSaveStatus: (status: SaveStatus) => void;
   setHydrated: (hydrated: boolean) => void;
   setResume: (resume: Resume) => void;
+  loadResume: (resume: Resume) => void;
   resetToDefault: () => void;
 
   updateName: (name: string) => void;
@@ -127,6 +128,12 @@ export function createResumeStore(initialResume?: Resume) {
     setHydrated: (hydrated) => set({ hydrated }),
 
     setResume: (resume) => set({ resume: touchResume(resume) }),
+
+    loadResume: (resume) =>
+      set({
+        resume: touchResume(ResumeSchema.parse(resume)),
+        saveStatus: "saving",
+      }),
 
     resetToDefault: () => set({ resume: touchResume(getInitialResume()) }),
 

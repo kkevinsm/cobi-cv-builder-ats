@@ -1,0 +1,14 @@
+Raka Pratama
+raka.pratama@example.com
++62 857-9988-7766
+Bandung, Indonesia
+
+PUBLIC SPEAKING
+1. Speaker at JSConf Indonesia 2025 discussing browser-side PDF rendering.
+2. Workshop facilitator for TypeScript fundamentals in Bandung.
+
+COMMUNITY MENTORSHIP
+Mentored 15 junior engineers through weekly code reviews and career pairing sessions.
+
+HOBBIES & INTERESTS
+Open source maintenance, technical writing, and trail running.

@@ -1,0 +1,12 @@
+Kevin Safrisal Maulana
+Surabaya, Indonesia | +62 812-0000-0000 | kevin@example.com | github.com/kkevinsm
+
+SKILLS, ACHIEVEMENTS & OTHER EXPERIENCE
+Hard Skills/Technical:
+• Programming Languages: TypeScript, JavaScript, Python, Go, SQL, PHP
+• Database Management: MySQL, PostgreSQL, Redis, MongoDB
+• Frameworks & Libraries: Laravel, Next.JS, React, Express, Tailwind CSS
+Soft Skills: Collaborative, Leadership, Problem Solving, Technical Communication
+Languages: Indonesia (Native proficiency), English (Professional working proficiency)
+Achievement: 1st Winner: Final Project Showcase 2025 with an accessible web-based document analysis platform
+Participant: LIGA PKM VGK ITS 2024 with "Smart Urban Drainage Monitoring Prototype"

@@ -1,0 +1,26 @@
+Budi Santoso
+Surabaya, Indonesia • 0812-3456-7890 • budi.santoso@example.id • github.com/budisantoso
+
+PROFIL
+Lulusan Teknik Informatika yang berfokus pada pengembangan backend dan infrastruktur cloud.
+
+PENGALAMAN KERJA
+Backend Engineer, PT Nusantara Data Jan 2024 - Sekarang
+• Merancang layanan API menggunakan Go dan PostgreSQL.
+• Meningkatkan keandalan antrean pesan hingga 99,9%.
+
+Asisten Laboratorium, Lab Jaringan Komputer Agu 2023 - Nov 2023
+* Membimbing 40 mahasiswa dalam praktikum jaringan komputer.
+* Menyusun modul evaluasi otomatis berbasis Linux.
+
+PENDIDIKAN
+S1 Teknik Informatika, Institut Teknologi Sepuluh Nopember 2019 - 2023
+IPK: 3.79 / 4.00
+
+ORGANISASI
+Kepala Divisi Teknologi, Himpunan Mahasiswa Informatika 2021 - 2022
+– Mengelola portal acara tahunan dengan 1.200 peserta.
+
+KEAHLIAN
+Bahasa Pemrograman: Go, Python, JavaScript
+Basis Data: PostgreSQL, Redis

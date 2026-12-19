@@ -1,0 +1,25 @@
+Alexandra Putri
+Product Engineer
+Jakarta, Indonesia | +62 811-2233-4455 | alexandra.putri@example.com | linkedin.com/in/alexandra-putri | github.com/alexputri
+
+SUMMARY
+Product-minded software engineer with 4 years of experience building web applications and developer tools.
+
+WORK EXPERIENCE
+Senior Frontend Engineer, PT Sinar Digital Sep 2026 - Present
+Platform Team | Jakarta, Indonesia
+• Architected design system components in React and TypeScript.
+• Reduced bundle size by 28% through code splitting.
+
+Software Engineer Intern, Karya Cloud 08/2023 - 11/2023
+- Built internal analytics dashboards with Next.js and PostgreSQL.
+- Wrote end-to-end tests for checkout workflows.
+
+EDUCATION
+B.Sc. in Computer Science, Universitas Indonesia 2022-2026
+GPA: 3.88 / 4.00
+• Focus on Distributed Systems and Human-Computer Interaction.
+
+SKILLS
+• Languages: TypeScript, Python, SQL
+• Frameworks: React, Next.js, Tailwind CSS

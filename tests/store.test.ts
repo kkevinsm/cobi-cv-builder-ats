@@ -80,4 +80,24 @@ describe("ResumeStore operations", () => {
     const afterSection = store.getState().resume.sections.find((s) => s.id === "sec_skills");
     expect(afterSection?.blocks).toHaveLength(beforeCount + 1);
   });
+
+  it("loads an imported resume and marks saveStatus as saving", () => {
+    const store = createResumeStore();
+    const imported = {
+      ...store.getState().resume,
+      id: "res_imported_1",
+      name: "Imported CV",
+      header: {
+        ...store.getState().resume.header,
+        fullName: "Dewi Lestari",
+        email: "dewi@example.id",
+      },
+    };
+
+    store.getState().loadResume(imported);
+
+    expect(store.getState().resume.id).toBe("res_imported_1");
+    expect(store.getState().resume.header.fullName).toBe("Dewi Lestari");
+    expect(store.getState().saveStatus).toBe("saving");
+  });
 });
