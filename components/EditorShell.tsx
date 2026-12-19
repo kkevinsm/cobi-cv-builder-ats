@@ -145,31 +145,16 @@ export function EditorShell() {
     }
   }, [hydrated, resumes, resumesById, activeResumeId, resume, setSaveStatus]);
 
-  // Global keyboard shortcuts for Undo/Redo outside text inputs
+  // Undo/redo shortcuts use the store history everywhere (also inside form fields): native
+  // undo on React-controlled inputs desyncs from the store and can replay text.
   useEffect(() => {
-    const isTextEditableTarget = (target: EventTarget | null): boolean => {
-      if (!(target instanceof HTMLElement)) return false;
-      if (target.isContentEditable) return true;
-      if (target instanceof HTMLTextAreaElement) return true;
-      if (target instanceof HTMLInputElement) {
-        const nonTextTypes = new Set([
-          "checkbox",
-          "radio",
-          "button",
-          "submit",
-          "reset",
-          "file",
-          "range",
-          "color",
-        ]);
-        return !nonTextTypes.has(target.type);
-      }
-      return false;
-    };
+    // Inputs in popovers/dialogs (CV rename, import) keep native behaviour.
+    const isLocalField = (target: EventTarget | null): boolean =>
+      target instanceof HTMLElement && !!target.closest('[role="dialog"],[role="alertdialog"]');
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (importOpen || e.defaultPrevented) return;
-      if (isTextEditableTarget(e.target)) return;
+      if (e.isComposing || isLocalField(e.target)) return;
       if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
 
       const key = e.key.toLowerCase();
