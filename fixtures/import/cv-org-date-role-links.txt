@@ -1,0 +1,17 @@
+Dewi Anggraini
+Jakarta, Indonesia | +62 812 0000 1111 | dewi@example.com
+
+EXPERIENCE
+Studio Pixel, Founder & Full-Stack Developer (Remote / Bandung) 2024 - Present
+• Delivered websites end-to-end for local clients.
+PT Maju Bersama (Jakarta) Sep 2025 - Present
+Backend Engineer Intern
+• Built REST APIs for an internal inventory tool.
+• Wrote integration tests for the order service.
+
+PROJECTS
+TaskNest: team task tracker tasknest.example.com | github.com/dewi/tasknest
+• Next.js, TypeScript and Supabase, deployed on Cloudflare Workers.
+• Real-time updates over server-sent events.
+Quick Notes: markdown notes app notes.example.dev
+• Local-first storage with IndexedDB.

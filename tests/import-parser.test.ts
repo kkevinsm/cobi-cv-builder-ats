@@ -449,3 +449,20 @@ describe("non-standard headings, company/location lines, and undated research pr
     expect(warnings.some((w) => w.kind === "undated_entry")).toBe(true);
   });
 });
+
+describe("org+date header with role below, and projects titled with links", () => {
+  it("maps company line to organization and role line to title; project links go to subtitle", () => {
+    const { resume } = parseResumeTextWithWarnings(readImportFixture("cv-org-date-role-links.txt"), { resumeName: "synthetic" });
+    const exp = resume.sections[0];
+    expect(exp.blocks).toHaveLength(2);
+    expect(exp.blocks[0]).toMatchObject({ type: "entry", title: "Founder & Full-Stack Developer (Remote / Bandung)", organization: "Studio Pixel", start: "2024", current: true });
+    expect(exp.blocks[1]).toMatchObject({ type: "entry", title: "Backend Engineer Intern", organization: "PT Maju Bersama", location: "Jakarta", start: "2025-09" });
+    expect((exp.blocks[1] as { bullets: unknown[] }).bullets).toHaveLength(2);
+
+    const proj = resume.sections[1];
+    expect(proj.blocks).toHaveLength(2);
+    expect(proj.blocks[0]).toMatchObject({ type: "entry", title: "TaskNest: team task tracker", subtitle: "tasknest.example.com | github.com/dewi/tasknest" });
+    expect((proj.blocks[0] as { bullets: unknown[] }).bullets).toHaveLength(2);
+    expect(proj.blocks[1]).toMatchObject({ type: "entry", title: "Quick Notes: markdown notes app", subtitle: "notes.example.dev" });
+  });
+});

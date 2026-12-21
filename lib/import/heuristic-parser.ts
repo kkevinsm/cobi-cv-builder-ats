@@ -576,7 +576,7 @@ function parseHeaderLines(lines: string[]): Header {
   };
 }
 
-function splitTitleAndOrg(rawTitle: string): { title: string; organization?: string } {
+function splitTitleAndOrgRaw(rawTitle: string): { title: string; organization?: string } {
   const cleaned = rawTitle.trim().replace(/[|,\-–—]+$/, "").trim();
   if (!cleaned) return { title: "" };
 
@@ -721,6 +721,33 @@ function looksLikeProjectTitle(line: string): boolean {
   return words.every(
     (w) => /^[A-Z0-9(&]/.test(w) || PROJECT_TITLE_CONNECTORS.has(w.toLowerCase())
   );
+}
+
+const TRAILING_LINKS_REGEX =
+  /\s+((?:(?:[\w-]+\.)+[a-z]{2,}(?:\/\S*)?)(?:\s*\|\s*(?:[\w-]+\.)+[a-z]{2,}(?:\/\S*)?)*)$/i;
+const ROLE_WORD_REGEX =
+  /\b(?:founder|developer|engineer|manager|intern|designer|analyst|lead|staff|consultant|director|officer|administrator|specialist|assistant|coordinator)\b/i;
+
+/** "Judul proyek   domain.tld | github.com/x/y" -> judul + tautan (tautan ditaruh di subtitle). */
+function splitTrailingLinks(line: string): { head: string; links: string } | null {
+  const m = TRAILING_LINKS_REGEX.exec(line.trim());
+  if (!m) return null;
+  const head = line.trim().slice(0, m.index).replace(/[\s|,;–—-]+$/, "").trim();
+  if (!head || head.length > 120 || head.split(/\s+/).length < 2) return null;
+  return { head, links: m[1].trim() };
+}
+
+function looksLikeRole(text: string): boolean {
+  return ROLE_WORD_REGEX.test(text);
+}
+
+/** "Wakelabs, Founder & Developer": bila bagian kanan jelas peran dan kiri bukan, tukar. */
+function splitTitleAndOrg(rawTitle: string): { title: string; organization?: string } {
+  const r = splitTitleAndOrgRaw(rawTitle);
+  if (r.organization && looksLikeRole(r.organization) && !looksLikeRole(r.title)) {
+    return { title: r.organization, organization: r.title };
+  }
+  return r;
 }
 
 function isUndatedProjectStart(lines: string[], index: number, allowLabeledNext = false): string | null {
@@ -902,6 +929,28 @@ function parseSectionBlocks(
       }
     }
 
+    // 2b. Proyek: "Judul   domain.tld | github.com/..." diikuti bullet/deskripsi adalah entri baru; tautan jadi subtitle.
+    if (canonicalKind === "projects") {
+      const linked = splitTrailingLinks(line);
+      const nextLine = linked ? findNextNonEmpty(lines, i + 1) : null;
+      if (linked && nextLine && (BULLET_PREFIX_REGEX.test(nextLine.text) || looksLikeDescriptionLine(nextLine.text))) {
+        const entry: EntryBlock = {
+          id: createId("blk"),
+          type: "entry",
+          title: linked.head,
+          subtitle: linked.links,
+          start: "",
+          end: "",
+          current: false,
+          bullets: [],
+        };
+        blocks.push(entry);
+        currentEntry = entry;
+        expectingSubtitle = false;
+        continue;
+      }
+    }
+
     // 3. Subtitle / location line immediately following an entry header
     if (currentEntry && expectingSubtitle && currentEntry.bullets.length === 0) {
       expectingSubtitle = false;
@@ -912,6 +961,18 @@ function parseSectionBlocks(
         if (sub) currentEntry.subtitle = sub;
         if (loc) currentEntry.location = loc;
         continue;
+      }
+      // Baris pertama "PT X (Kota)  tanggal", baris kedua peran: perusahaan jadi organization, peran jadi title.
+      if (!currentEntry.organization && !currentEntry.subtitle && line.length <= 90 && !/[.;:!?]$/.test(line)) {
+        const headerAsOrg = extractOrgAndLocation(currentEntry.title);
+        const headerIsCompany =
+          Boolean(headerAsOrg.location) || /^(?:PT|CV|UD|PD|Perum|Yayasan)\s+/i.test(currentEntry.title);
+        if (headerIsCompany && !looksLikeRole(currentEntry.title) && (looksLikeRole(line) || !looksLikeLocation(line))) {
+          currentEntry.organization = headerAsOrg.organization;
+          if (headerAsOrg.location) currentEntry.location = headerAsOrg.location;
+          currentEntry.title = line;
+          continue;
+        }
       }
       if (!currentEntry.organization) {
         const parsedOrg = extractOrgAndLocation(line);
