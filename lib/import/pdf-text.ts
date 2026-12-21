@@ -102,7 +102,8 @@ export async function extractPdfText(
   data: ArrayBuffer | Uint8Array
 ): Promise<PdfTextResult> {
   const pdfjsLib = await loadPdfJs();
-  const bytes = data instanceof Uint8Array ? new Uint8Array(data) : new Uint8Array(data);
+  // salin: pdf.js memindahkan (detach) buffer yang diberikan, dan pemanggil memakainya lagi untuk OCR
+  const bytes = data instanceof Uint8Array ? data.slice() : new Uint8Array(data.slice(0));
   const loadingTask = pdfjsLib.getDocument(
     typeof window === "undefined"
       ? { data: bytes, useWorkerFetch: false }

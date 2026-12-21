@@ -11,7 +11,7 @@ export type AtsIssue = {
   target?: string;
 };
 
-const SAFE_FONTS = new Set(["carlito", "arimo", "tinos", "caladea", "gelasio", "inter", "source-sans", "eb-garamond"]);
+const SAFE_FONTS = new Set(["calibri", "arimo", "tinos", "caladea", "gelasio", "inter", "source-sans", "eb-garamond"]);
 
 // Section names ATS parsers reliably recognise, with common non-standard variants mapped to them.
 const STANDARD_SECTIONS: Record<string, string> = {
@@ -67,7 +67,7 @@ export function runAtsChecks(resume: Resume, ctx: { pageCount?: number } = {}): 
   }
 
   if (!SAFE_FONTS.has(style.font)) {
-    issues.push({ id: "font-unsafe", severity: "warn", message: "Font tidak ada di daftar aman ATS.", suggestion: "Pakai Calibri (Carlito), Arial (Arimo), atau Times (Tinos)." });
+    issues.push({ id: "font-unsafe", severity: "warn", message: "Font tidak ada di daftar aman ATS.", suggestion: "Pakai Calibri, Arial (Arimo), atau Times (Tinos)." });
   }
   if (style.bodySize < 10) {
     issues.push({ id: "body-small", severity: "info", message: `Ukuran font isi ${style.bodySize}pt terlalu kecil; sebaiknya 10–12pt.` });
@@ -92,7 +92,6 @@ export function runAtsChecks(resume: Resume, ctx: { pageCount?: number } = {}): 
       });
     }
 
-    let bulletsTooLong = 0;
     for (const block of section.blocks) {
       if (block.type === "entry") {
         if (!block.start?.trim() && !block.end?.trim() && !block.current) {
@@ -100,21 +99,15 @@ export function runAtsChecks(resume: Resume, ctx: { pageCount?: number } = {}): 
         }
         for (const d of [block.start, block.end]) if (d?.trim()) kinds.add(dateKind(d));
         for (const b of block.bullets) {
-          if (b.text.length > 220) bulletsTooLong++;
           if (RISKY_CHARS.test(b.text)) {
             issues.push({ id: `risky-${b.id}`, severity: "warn", message: "Ada emoji/simbol dekoratif di bullet.", suggestion: "Hapus; bisa terbaca sebagai karakter rusak oleh ATS.", target: `section-${section.id}` });
           }
         }
-      } else if (block.type === "bullet" && block.text.length > 220) {
-        bulletsTooLong++;
       }
       const text = "text" in block ? block.text : block.type === "labeledLine" ? block.value : "";
       if (block.type !== "entry" && text && RISKY_CHARS.test(text)) {
         issues.push({ id: `risky-${block.id}`, severity: "warn", message: "Ada emoji/simbol dekoratif di teks.", suggestion: "Hapus agar terbaca aman oleh ATS.", target: `section-${section.id}` });
       }
-    }
-    if (bulletsTooLong > 0) {
-      issues.push({ id: `long-${section.id}`, severity: "info", message: `${bulletsTooLong} bullet di "${section.title}" lebih dari ±2 baris.`, suggestion: "Pangkas jadi 1–2 baris per bullet.", target: `section-${section.id}` });
     }
   }
 

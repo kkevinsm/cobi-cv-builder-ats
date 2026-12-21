@@ -12,14 +12,14 @@ import {
   Plus,
   StretchVertical,
 } from "lucide-react";
-import { FONT_LIST, FONT_METAS } from "@/lib/schema/fonts";
+import { BUNDLED_FONT_LIST, FONT_LIST, FONT_METAS } from "@/lib/schema/fonts";
 import type { FontId, ResumeStyle } from "@/lib/schema/resume";
 import { useResumeStore } from "@/lib/store/resume-store";
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** Loads each CV font's regular face so the picker can preview every name in its own typeface. */
-const FONT_FACE_CSS = FONT_LIST.map(
+const FONT_FACE_CSS = BUNDLED_FONT_LIST.map(
   (f) =>
     `@font-face{font-family:"cvf-${f.id}";src:url("/fonts/${f.folder}/${f.files.regular}") format("truetype");font-display:swap;}`
 ).join("");
@@ -191,7 +191,7 @@ function FontPicker({ value, onChange }: { value: FontId; onChange: (f: FontId) 
         onClick={() => setOpen((v) => !v)}
         className="flex h-8 w-44 items-center justify-between gap-2 rounded-md border border-border bg-surface-2 px-2.5 text-sm text-text hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary"
       >
-        <span className="truncate" style={{ fontFamily: `"cvf-${value}", sans-serif` }}>
+        <span className="truncate" style={{ fontFamily: `"cvf-${value}", ${value === "calibri" ? "Calibri, " : ""}sans-serif` }}>
           {meta.uiName}
         </span>
         <ChevronDown className="h-3.5 w-3.5 shrink-0 text-text-muted" />
@@ -211,7 +211,7 @@ function FontPicker({ value, onChange }: { value: FontId; onChange: (f: FontId) 
                   setOpen(false);
                 }}
                 className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-base text-text hover:bg-surface-2"
-                style={{ fontFamily: `"cvf-${f.id}", sans-serif` }}
+                style={{ fontFamily: `"cvf-${f.id}", ${f.id === "calibri" ? "Calibri, " : ""}sans-serif` }}
               >
                 <span className="truncate">{f.uiName}</span>
                 {f.id === value ? <Check className="h-4 w-4 shrink-0 text-primary" /> : null}

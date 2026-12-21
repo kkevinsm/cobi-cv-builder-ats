@@ -62,7 +62,7 @@ Font UI terpisah dari font CV (§7).
 - Pembatas tengah bisa digeser (min 380 px untuk form, min 420 px untuk preview). Posisi disimpan.
 - Panel kiri dan kanan scroll masing-masing.
 - Layar < 1024 px: navbar tetap, di bawahnya tab segmented "Edit | Preview".
-- Tombol "Unduh" berupa menu: PDF, DOCX, JSON proyek.
+- Tombol "Unduh" berupa menu: PDF, DOCX.
 
 ### 4.1 Navbar glassmorphism
 
@@ -171,7 +171,7 @@ Font komersial tidak boleh dibundel. Aplikasi membundel padanan berlisensi terbu
 
 | ID | Nama di UI | File yang dibundel (PDF/preview) | Nama font di DOCX | Lisensi |
 |---|---|---|---|---|
-| `carlito` | Calibri (Carlito) | Carlito | Calibri | OFL |
+| `calibri` | Calibri | tidak dibundel; dimuat dari perangkat pengguna | Calibri | komersial (Microsoft) |
 | `arimo` | Arial (Arimo) | Arimo | Arial | OFL |
 | `tinos` | Times New Roman (Tinos) | Tinos | Times New Roman | OFL |
 | `caladea` | Cambria (Caladea) | Caladea | Cambria | OFL |
@@ -180,7 +180,7 @@ Font komersial tidak boleh dibundel. Aplikasi membundel padanan berlisensi terbu
 | `source-sans` | Source Sans 3 | Source Sans 3 | Source Sans 3 | OFL |
 | `eb-garamond` | EB Garamond | EB Garamond | EB Garamond | OFL |
 
-**Default: `carlito` (Calibri).** Alasannya:
+**Default: `calibri`.** Calibri berlisensi Microsoft sehingga tidak ikut aplikasi: pengguna memuatnya dari perangkatnya (Local Font Access API di Chromium, atau memilih `Calibri.ttf`, `Calibrib.ttf`, `Calibrii.ttf`, `Calibriz.ttf`), file disimpan di IndexedDB peramban dan disematkan ke PDF. Sebelum dimuat, PDF dan preview memakai Arimo dan UI menampilkan pemberitahuan. Alasannya:
 - Bagi ATS dan parser AI, yang menentukan keterbacaan adalah PDF berbasis teks dengan font tertanam dan peta Unicode yang benar, bukan jenis fontnya. Semua font di tabel ini memenuhi syarat itu (diuji oleh ATS smoke test).
 - Perbedaannya ada di DOCX: Calibri terpasang di hampir semua komputer dengan Word, sehingga DOCX tampil sama dengan PDF. Inter tidak terpasang secara bawaan, sehingga Word akan menggantinya dan tata letak bergeser.
 - Calibri juga font yang paling familiar bagi recruiter di Indonesia dan dipakai CV v13-swe.

@@ -21,9 +21,11 @@ describe("ats rules", () => {
     const i = runAtsChecks(r).find((x) => x.id === "section-s1");
     expect(i?.suggestion).toContain("Work Experience");
   });
-  it("flags undated entry, mixed dates, long bullet, emoji, pages", () => {
+  it("flags undated entry, mixed dates, emoji, pages; never flags bullet length", () => {
     const entry = (id: string, start?: string) => ({ id, type: "entry" as const, title: "T", current: false, start, bullets: [{ id: "b" + id, text: id === "e1" ? "x".repeat(250) + " 🚀" : "ok" }] });
     const r = base({ sections: [{ id: "s", title: "Experience", visible: true, blocks: [entry("e1"), entry("e2", "Jan 2025"), entry("e3", "01/2024")] }] });
-    expect(ids(r, { pageCount: 3 })).toEqual(expect.arrayContaining(["nodate-e1", "date-mixed", "long-s", "risky-be1", "pages"]));
+    const found = ids(r, { pageCount: 3 });
+    expect(found).toEqual(expect.arrayContaining(["nodate-e1", "date-mixed", "risky-be1", "pages"]));
+    expect(found.some((id) => id.startsWith("long-"))).toBe(false);
   });
 });

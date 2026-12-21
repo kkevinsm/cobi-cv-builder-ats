@@ -436,7 +436,8 @@ export async function ocrPdfPages(
   const pdfjsLib = await import("pdfjs-dist");
   pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
-  const bytes = data instanceof Uint8Array ? new Uint8Array(data) : new Uint8Array(data);
+  // salin: pdf.js memindahkan (detach) buffer yang diberikan, dan pemanggil memakainya lagi untuk OCR
+  const bytes = data instanceof Uint8Array ? data.slice() : new Uint8Array(data.slice(0));
   const loadingTask = pdfjsLib.getDocument({ data: bytes });
 
   let currentPageIndex = 0;

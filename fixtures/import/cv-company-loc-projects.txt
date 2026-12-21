@@ -13,6 +13,8 @@ Built telemetry dashboards for assembly line sensors using Node-RED and SQL.
 Software Engineer Intern Jul 2024 - Oct 2024
 PT Samudera Digital (Surabaya, East Java)
 Implemented automated end-to-end test suites for internal web portals.
+Freelance Web Developer (Remote/Bandung)
+Web Development & UI/UX: Built responsive company profile sites and small booking systems for local clients.
 
 EDUCATION BACKGROUND
 Institut Teknologi Bandung Jul 2021 - Aug 2025

@@ -1,7 +1,9 @@
 import { z } from "zod";
 
-export const FontIdSchema = z.enum([
-  "carlito",
+export const FontIdSchema = z.preprocess(
+  (v) => (v === "carlito" ? "calibri" : v), // CV lama yang memakai pengganti Calibri
+  z.enum([
+  "calibri",
   "arimo",
   "tinos",
   "caladea",
@@ -9,9 +11,10 @@ export const FontIdSchema = z.enum([
   "inter",
   "source-sans",
   "eb-garamond",
-]);
+  ])
+);
 
-export type FontId = z.infer<typeof FontIdSchema>;
+export type FontId = "calibri" | "arimo" | "tinos" | "caladea" | "gelasio" | "inter" | "source-sans" | "eb-garamond";
 
 export const HeaderLinkSchema = z.object({
   label: z.string().optional(),

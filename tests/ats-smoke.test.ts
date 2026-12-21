@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
@@ -132,7 +133,7 @@ describe("Header links", () => {
 });
 
 describe("Bundled fonts", () => {
-  for (const meta of Object.values(FONT_METAS)) {
+  for (const meta of Object.values(FONT_METAS).filter((m) => m.bundled)) {
     it(`renders ${meta.uiName} with extractable text and a small file`, async () => {
       const resume = parseResume(kevinFixture);
       resume.style.font = meta.id;
@@ -166,5 +167,31 @@ describe("Header spacing", () => {
     const y = async (r: typeof tight) =>
       (await extractPdfItems(await renderResumePdfBuffer(r, fonts))).find((i) => i.str.startsWith("WORK") || i.str.startsWith("Work"))!.y;
     expect(await y(tight)).toBeGreaterThan(await y(loose));
+  });
+});
+
+// Calibri tidak ikut repo (lisensi). Tes ini memakai salinan Calibri milik mesin yang menjalankan tes, bila ada.
+const DEVICE_DIR = "/Applications/Microsoft Word.app/Contents/Resources/DFonts";
+describe("Calibri dari perangkat", () => {
+  it.skipIf(!existsSync(path.join(DEVICE_DIR, "Calibri.ttf")))("menyematkan Calibri asli, bukan pengganti", async () => {
+    const read = (n: string) => {
+      const b = readFileSync(path.join(DEVICE_DIR, n));
+      return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+    };
+    const resume = parseResume(kevinFixture);
+    resume.style.font = "calibri";
+    const files = { version: 1, regular: read("Calibri.ttf"), bold: read("Calibrib.ttf"), italic: read("Calibrii.ttf"), boldItalic: read("Calibriz.ttf") };
+    const bytes = await renderResumePdfBuffer(resume, path.join(process.cwd(), "public", "fonts"), files);
+    const raw = Buffer.from(bytes).toString("latin1");
+    expect(raw).toMatch(/BaseFont ?\/[A-Z]{6}\+Calibri/);
+    expect(raw).not.toMatch(/Carlito|Arimo/);
+    const text = (await extractPdfItems(bytes)).map((i) => i.str).join(" ");
+    expect(text).toContain("Kevin Safrisal Maulana");
+  });
+  it("jatuh ke Arimo bila Calibri belum dimuat", async () => {
+    const resume = parseResume(kevinFixture);
+    resume.style.font = "calibri";
+    const bytes = await renderResumePdfBuffer(resume, path.join(process.cwd(), "public", "fonts"));
+    expect(Buffer.from(bytes).toString("latin1")).toMatch(/Arimo/);
   });
 });

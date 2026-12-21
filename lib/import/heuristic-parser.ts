@@ -723,14 +723,17 @@ function looksLikeProjectTitle(line: string): boolean {
   );
 }
 
-function isUndatedProjectStart(lines: string[], index: number): string | null {
+function isUndatedProjectStart(lines: string[], index: number, allowLabeledNext = false): string | null {
   const line = lines[index].trim();
   if (!looksLikeProjectTitle(line)) return null;
 
   const next1 = findNextNonEmpty(lines, index + 1);
   if (!next1 || next1.index - index > 2) return null;
   if (looksLikeProjectTitle(next1.text)) return null;
-  if (!BULLET_PREFIX_REGEX.test(next1.text) && !looksLikeDescriptionLine(next1.text)) {
+  // baris bertanggal berikutnya = baris peran milik baris perusahaan ini, bukan deskripsi
+  if (parseDateRange(next1.text, true)) return null;
+  const labeledOk = allowLabeledNext && Boolean(isLikelyLabeledLine(next1.text));
+  if (!BULLET_PREFIX_REGEX.test(next1.text) && !looksLikeDescriptionLine(next1.text) && !labeledOk) {
     return null;
   }
 
@@ -945,6 +948,11 @@ function parseSectionBlocks(
 
     // 5. LabeledLine ("Label: value")
     const labeled = isLikelyLabeledLine(line);
+    // Entri pengalaman tanpa tanggal yang baru dibuka: "Label: isi" di bawahnya adalah deskripsinya, bukan baris label.
+    if (labeled && canonicalKind === "experience" && currentEntry && !currentEntry.start && currentEntry.bullets.length === 0) {
+      currentEntry.bullets.push({ id: createId("bul"), text: line });
+      continue;
+    }
     if (labeled) {
       currentEntry = null;
       expectingSubtitle = false;
@@ -985,8 +993,11 @@ function parseSectionBlocks(
     }
 
     // 5c. Undated project entry (title + description/bullet without a separate role line)
-    if (canonicalKind === "projects") {
-      const projectTitle = isUndatedProjectStart(lines, i);
+    // Di pengalaman kerja, entri tanpa tanggal hanya dikenali setelah bullet yang sudah selesai (berakhir tanda baca).
+    const lastDone = currentEntry?.bullets[currentEntry.bullets.length - 1];
+    const afterFinishedBullet = canonicalKind === "experience" && Boolean(lastDone && /[.!?]$/.test(lastDone.text));
+    if (canonicalKind === "projects" || afterFinishedBullet) {
+      const projectTitle = isUndatedProjectStart(lines, i, afterFinishedBullet);
       if (projectTitle) {
         const entry: EntryBlock = {
           id: createId("blk"),

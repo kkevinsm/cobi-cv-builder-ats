@@ -53,7 +53,6 @@ Format default meniru CV v13-swe milik Kevin: nama di tengah, kontak satu baris,
 | US-11 | mengunduh PDF berbasis teks yang ringan | P0 |
 | US-12 | mengunduh DOCX yang tetap rapi saat dibuka di Word | P0 |
 | US-13 | mengimpor CV lama (PDF teks, PDF scan, gambar, DOCX) lalu mengoreksi hasilnya | P0 |
-| US-14 | menyimpan dan membuka proyek CV sebagai file JSON tanpa kehilangan data | P0 |
 | US-15 | beralih dark mode dan light mode | P0 |
 | US-16 | memasukkan API key sendiri dan memilih provider AI | P1 |
 | US-17 | meminta AI merapikan bullet tanpa menambah fakta | P1 |
@@ -115,7 +114,7 @@ Aturan render: label tebal diikuti titik dua, isi normal; baris yang membungkus 
 
 | Pengaturan | Pilihan | Default |
 |---|---|---|
-| Font | daftar font aman ATS yang dibundel (DESIGN.md §7) | Carlito (setara Calibri) |
+| Font | Calibri asli (dimuat dari perangkat pengguna) dan font OFL yang dibundel (DESIGN.md §7) | Calibri |
 | Ukuran teks isi | 9-12 pt, langkah 0,5 | 10 pt |
 | Ukuran nama | 14-22 pt | 16 pt |
 | Ukuran judul section | 10-13 pt | 10,5 pt |
@@ -139,8 +138,7 @@ Perataan berlaku untuk `paragraph` dan teks bullet. Judul entri dan tanggal tida
 ### 6.7 Ekspor
 
 - **PDF:** berbasis teks (bukan gambar), font di-subset, stream dikompres. Target < 150 KB untuk CV 2 halaman. "PDF terkompres" berarti hal ini; aplikasi **tidak** merasterisasi halaman karena itu menghapus teks yang dibaca ATS.
-- **DOCX:** paragraf asli Word, bullet memakai numbering Word, tanggal rata kanan memakai tab stop (bukan tabel atau text box), judul section memakai border bawah paragraf. Nama font di DOCX memakai nama aslinya (misalnya Carlito ditulis sebagai "Calibri", lihat DESIGN.md §7).
-- **JSON proyek:** ekspor dan impor tanpa kehilangan data.
+- **DOCX:** paragraf asli Word, bullet memakai numbering Word, tanggal rata kanan memakai tab stop (bukan tabel atau text box), judul section memakai border bawah paragraf. Nama font di DOCX memakai nama aslinya (misalnya "Calibri", lihat DESIGN.md §7).
 - Nama file default: `CV_<NAMA>_<YYYY>.pdf`.
 
 ### 6.8 Impor CV lama
@@ -149,7 +147,6 @@ Alur: unggah file → ekstraksi teks → penyusunan section → layar tinjau (ki
 
 | Input | Ekstraksi |
 |---|---|
-| JSON proyek | langsung, tanpa kehilangan |
 | PDF dengan layer teks | pdf.js `getTextContent`, digabung per baris memakai posisi y |
 | PDF hasil scan / halaman tanpa teks | render halaman ke canvas → OCR tesseract.js (eng + ind) di Web Worker |
 | Gambar (PNG, JPG) | OCR tesseract.js |
@@ -181,7 +178,6 @@ Daftar peringatan dengan tingkat (error, warning, info), bisa diklik untuk lompa
 - Nama section tidak standar (saran nama standar).
 - Format tanggal tidak konsisten antar entri.
 - Entri tanpa tanggal.
-- Bullet lebih dari 2 baris.
 - Lebih dari 2 halaman.
 - Karakter yang sering rusak saat parsing (emoji, simbol dekoratif).
 
@@ -227,7 +223,6 @@ Daftar peringatan dengan tingkat (error, warning, info), bisa diklik untuk lompa
   - tanggal muncul di baris yang sama dengan judul entrinya;
   - tidak ada karakter pengganti (`�`) dan tidak ada kata yang terpecah per huruf.
 - **Smoke E2E (Playwright):** buka aplikasi; tambah section; ganti nama; urutkan ulang dengan keyboard; tambah kategori skill; ubah font dan perataan; toggle dark mode; unduh PDF dan DOCX lalu pastikan berkasnya ada dan teksnya bisa diekstrak; impor PDF fixture.
-- **Round-trip:** ekspor JSON lalu impor menghasilkan dokumen yang identik.
 
 ## 10. Metrik keberhasilan
 
@@ -241,7 +236,7 @@ Daftar peringatan dengan tingkat (error, warning, info), bisa diklik untuk lompa
 | Fase | Isi |
 |---|---|
 | M1: Inti | model dokumen, form semua blok, drag and drop, preview react-pdf, ekspor PDF, tema, navbar |
-| M2: Ekspor dan ATS | ekspor DOCX, JSON proyek, ATS smoke test, ATS check |
+| M2: Ekspor dan ATS | ekspor DOCX, ATS smoke test, ATS check |
 | M3: Impor | PDF teks, DOCX, OCR, parser heuristik, layar tinjau |
 | M4: AI | pengaturan BYOK, rapikan bullet, cocokkan JD, susun hasil impor |
 | M5: Rapi | banyak CV, undo/redo, offline (service worker) |
@@ -251,7 +246,7 @@ Daftar peringatan dengan tingkat (error, warning, info), bisa diklik untuk lompa
 | # | Risiko / pertanyaan | Penanganan |
 |---|---|---|
 | R1 | Tidak semua provider mengizinkan panggilan langsung dari browser (CORS). | Spike di awal M4: uji keempat provider. Yang gagal lewat proxy stateless. |
-| R2 | Font komersial (Calibri, Arial, Times New Roman) tidak boleh dibundel. | Pakai padanan metrik berlisensi terbuka (DESIGN.md §7). |
+| R2 | Font komersial (Calibri, Arial, Times New Roman) tidak boleh dibundel. | Calibri dimuat dari perangkat pengguna sendiri (Local Font Access API atau pilih file), disimpan di IndexedDB; sebelum dimuat, PDF memakai Arimo. Arial dan Times memakai padanan OFL (DESIGN.md §7). |
 | R3 | Layout PDF dan DOCX bisa sedikit berbeda karena Word memakai mesin layout sendiri. | Terima selisih kecil; ATS smoke test memastikan isi dan urutan sama. |
 | R4 | OCR lambat untuk banyak halaman dan sering salah membaca tanggal. | Worker, progres per halaman, tinjauan wajib. |
 | R5 | Parser heuristik gagal pada CV dua kolom. | Deteksi kolom dari posisi x pdf.js; bila ragu, sarankan AI atau edit manual. |

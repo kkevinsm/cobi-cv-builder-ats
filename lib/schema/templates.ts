@@ -8,7 +8,7 @@ export function createId(prefix = "id"): string {
 }
 
 export const DEFAULT_STYLE: ResumeStyle = {
-  font: "carlito",
+  font: "calibri",
   bodySize: 10,
   nameSize: 16,
   headingSize: 10.5,

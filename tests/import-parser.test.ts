@@ -375,7 +375,9 @@ describe("non-standard headings, company/location lines, and undated research pr
     ]);
 
     const work = resume.sections[0];
-    expect(work.blocks).toHaveLength(3);
+    expect(work.blocks).toHaveLength(4);
+    expect(work.blocks[3]).toMatchObject({ type: "entry", title: "Freelance Web Developer (Remote/Bandung)" });
+    expect(work.blocks[2]).toMatchObject({ bullets: [expect.objectContaining({ text: expect.stringContaining("end-to-end test suites") })] });
     expect(work.blocks[0]).toMatchObject({
       type: "entry",
       title: "IT Governance (Project Manager Intern) - Magang Nasional",
