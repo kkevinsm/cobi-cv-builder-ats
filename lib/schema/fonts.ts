@@ -6,10 +6,9 @@ export type FontMeta = {
   familyName: string;
   docxName: string;
   hasCommercialEquivalent: boolean;
-  /** true = file ikut aplikasi; false = harus dimuat dari perangkat pengguna (font berlisensi). */
   bundled: boolean;
-  folder?: string;
-  files?: {
+  folder: string;
+  files: {
     regular: string;
     bold: string;
     italic: string;
@@ -24,7 +23,14 @@ export const FONT_METAS: Record<FontId, FontMeta> = {
     familyName: "Calibri",
     docxName: "Calibri",
     hasCommercialEquivalent: true,
-    bundled: false,
+    bundled: true,
+    folder: "calibri",
+    files: {
+      regular: "Calibri.ttf",
+      bold: "Calibribold.ttf",
+      italic: "Calibriitalic.ttf",
+      boldItalic: "Calibribolditalic.ttf",
+    },
   },
   arimo: {
     id: "arimo",
@@ -135,6 +141,3 @@ export const FONT_METAS: Record<FontId, FontMeta> = {
 
 export const FONT_LIST: FontMeta[] = Object.values(FONT_METAS);
 
-export const BUNDLED_FONT_LIST = FONT_LIST.filter(
-  (f): f is FontMeta & { folder: string; files: NonNullable<FontMeta["files"]> } => f.bundled
-);

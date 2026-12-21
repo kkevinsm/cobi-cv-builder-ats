@@ -114,7 +114,7 @@ Aturan render: label tebal diikuti titik dua, isi normal; baris yang membungkus 
 
 | Pengaturan | Pilihan | Default |
 |---|---|---|
-| Font | Calibri asli (dimuat dari perangkat pengguna) dan font OFL yang dibundel (DESIGN.md §7) | Calibri |
+| Font | Calibri asli dan font OFL, semuanya dibundel (DESIGN.md §7) | Calibri |
 | Ukuran teks isi | 9-12 pt, langkah 0,5 | 10 pt |
 | Ukuran nama | 14-22 pt | 16 pt |
 | Ukuran judul section | 10-13 pt | 10,5 pt |
@@ -246,7 +246,7 @@ Daftar peringatan dengan tingkat (error, warning, info), bisa diklik untuk lompa
 | # | Risiko / pertanyaan | Penanganan |
 |---|---|---|
 | R1 | Tidak semua provider mengizinkan panggilan langsung dari browser (CORS). | Spike di awal M4: uji keempat provider. Yang gagal lewat proxy stateless. |
-| R2 | Font komersial (Calibri, Arial, Times New Roman) tidak boleh dibundel. | Calibri dimuat dari perangkat pengguna sendiri (Local Font Access API atau pilih file), disimpan di IndexedDB; sebelum dimuat, PDF memakai Arimo. Arial dan Times memakai padanan OFL (DESIGN.md §7). |
+| R2 | Calibri adalah font Microsoft berlisensi; membundelnya berarti mendistribusikan font itu. | Keputusan pemilik: Calibri dibundel di `public/fonts/calibri`. Risiko lisensi ditanggung pemilik; ganti ke padanan OFL bila ada keberatan. |
 | R3 | Layout PDF dan DOCX bisa sedikit berbeda karena Word memakai mesin layout sendiri. | Terima selisih kecil; ATS smoke test memastikan isi dan urutan sama. |
 | R4 | OCR lambat untuk banyak halaman dan sering salah membaca tanggal. | Worker, progres per halaman, tinjauan wajib. |
 | R5 | Parser heuristik gagal pada CV dua kolom. | Deteksi kolom dari posisi x pdf.js; bila ragu, sarankan AI atau edit manual. |

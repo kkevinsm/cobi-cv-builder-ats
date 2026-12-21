@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { AtsPanel } from "./AtsPanel";
-import { CalibriNotice } from "./CalibriNotice";
-import { useCalibri } from "@/lib/fonts/calibri";
 import type { Resume } from "@/lib/schema/resume";
 import type { PdfWorkerRequest, PdfWorkerResponse } from "@/lib/render/pdf.worker";
 
@@ -24,13 +22,6 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange, toolbar }: 
   const [error, setError] = useState<string | null>(null);
   const [pdfBuffer, setPdfBuffer] = useState<ArrayBuffer | null>(null);
   const [containerWidth, setContainerWidth] = useState<number>(600);
-
-  const calibri = useCalibri((s) => s.files);
-  const calibriStatus = useCalibri((s) => s.status);
-  const initCalibri = useCalibri((s) => s.init);
-  useEffect(() => {
-    void initCalibri();
-  }, [initCalibri]);
 
   const workerRef = useRef<Worker | null>(null);
   const requestIdRef = useRef<number>(0);
@@ -101,13 +92,12 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange, toolbar }: 
         requestId: nextId,
         resume,
         fontsBaseUrl: `${window.location.origin}/fonts`,
-        calibri: resume.style.font === "calibri" ? calibri : null,
       };
       worker.postMessage(payload);
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [resume, calibri]);
+  }, [resume]);
 
   // Render PDF pages onto canvases with pdfjs-dist
   useEffect(() => {
@@ -267,7 +257,6 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange, toolbar }: 
       </div>
 
       <div ref={scrollAreaRef} className="min-h-0 flex-1 overflow-auto p-6">
-        {resume.style.font === "calibri" && calibriStatus === "missing" ? <CalibriNotice /> : null}
         {error ? (
           <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-4 text-sm text-danger">
             {error}
