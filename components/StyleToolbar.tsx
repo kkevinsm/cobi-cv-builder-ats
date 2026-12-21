@@ -15,6 +15,7 @@ import {
 import { FONT_LIST, FONT_METAS } from "@/lib/schema/fonts";
 import type { FontId, ResumeStyle } from "@/lib/schema/resume";
 import { useResumeStore } from "@/lib/store/resume-store";
+import { SlidingSegment } from "./SlidingSegment";
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
@@ -143,23 +144,7 @@ function Segmented<T extends string>({
   onChange: (v: T) => void;
   label: string;
 }) {
-  return (
-    <div role="group" aria-label={label} className="grid auto-cols-fr grid-flow-col rounded-md border border-border bg-surface-2 p-0.5">
-      {options.map(([v, text]) => (
-        <button
-          key={v}
-          type="button"
-          aria-pressed={value === v}
-          onClick={() => onChange(v)}
-          className={`rounded px-2 py-1 text-xs font-medium ${
-            value === v ? "bg-primary text-primary-fg" : "text-text-muted hover:text-text"
-          }`}
-        >
-          {text}
-        </button>
-      ))}
-    </div>
-  );
+  return <SlidingSegment value={value} options={options} onChange={onChange} label={label} className="flex w-full" />;
 }
 
 function FontPicker({ value, onChange }: { value: FontId; onChange: (f: FontId) => void }) {

@@ -1,14 +1,14 @@
 # PRD: Cobi - CV Builder
 
 > Status: Draft v0.2 (2026-12-19)
-> Pemilik: Kevin Safrisal Maulana
+> Pemilik: Wakelabs
 > Dokumen terkait: [DESIGN.md](DESIGN.md), [AGENTS.md](AGENTS.md)
 
 ## 1. Ringkasan
 
 Aplikasi web untuk menyusun CV yang **ATS-friendly**. Panel kiri berisi form, panel kanan menampilkan preview siap cetak. Urutan dan nama section bebas diatur (drag and drop), kategori skill bisa dibuat sendiri, dan hasilnya bisa diunduh sebagai DOCX atau PDF berbasis teks yang ringan. CV lama bisa diimpor (PDF, DOCX, atau hasil scan lewat OCR) untuk diedit ulang. Tersedia asisten AI dengan bring-your-own-key (Gemini, Claude, DeepSeek, OpenAI).
 
-Format default meniru CV v13-swe milik Kevin: nama di tengah, kontak satu baris, judul section huruf kapital dengan garis bawah, entri dengan judul tebal di kiri dan tanggal rata kanan, subjudul miring, lalu bullet.
+Format default meniru CV contoh: nama di tengah, kontak satu baris, judul section huruf kapital dengan garis bawah, entri dengan judul tebal di kiri dan tanggal rata kanan, subjudul miring, lalu bullet.
 
 ## 2. Masalah
 
@@ -99,7 +99,7 @@ Hard Skills/Technical:                              <- subheading
 Soft Skills: Collaborative, Leadership, ...         <- labeledLine, tidak bulleted
 Languages: Indonesia (Native proficiency), ...
 Achievement: 1st Winner: Final Project ...          <- teks panjang membungkus dengan rapi
-Participant: LIGA PKM VGK ITS 2024 with "..."
+Participant: Kompetisi Inovasi Mahasiswa 2024 with "..."
 ```
 
 Aturan render: label tebal diikuti titik dua, isi normal; baris yang membungkus mengikuti margin teks (bukan kembali ke tepi kiri bullet).

@@ -163,7 +163,7 @@ type Block =
 
 - Teks inline mendukung **tebal** dan *miring* dengan sintaks Markdown minimal (`**`, `*`) saja. Tidak ada HTML.
 - Section template = `title` default + blok awal. Contoh "Skills" berisi beberapa `labeledLine` dengan `bulleted: true`.
-- Fixture `fixtures/kevin-v13-swe.json` (isi CV v13-swe) dan `fixtures/skills-achievements.json` (contoh PRD §6.3) dipakai di test.
+- Fixture `fixtures/sample-resume.json` (isi CV v13-swe) dan `fixtures/skills-achievements.json` (contoh PRD §6.3) dipakai di test.
 
 ## 7. Font CV
 
@@ -199,7 +199,7 @@ Mengikuti CV v13-swe. Ukuran relatif terhadap `bodySize` (default 10 pt).
 |---|---|
 | Nama | `nameSize`, tebal, rata tengah |
 | Headline (opsional) | `bodySize`, rata tengah |
-| Kontak | satu atau dua baris rata tengah, dipisah ` \| `. URL ditulis sebagai teks (`github.com/kkevinsm`), juga dijadikan link |
+| Kontak | satu atau dua baris rata tengah, dipisah ` \| `. URL ditulis sebagai teks (`github.com/rinawulandari`), juga dijadikan link |
 | Judul section | `headingSize`, tebal, kapital (bila `headingCase: upper`), garis bawah 0,75 pt penuh lebar, jarak atas 7 pt, bawah 2 pt |
 | Entri: baris 1 | `title` tebal (diikuti `, organization` bila diisi) di kiri; rentang tanggal di kanan memakai tab stop rata kanan |
 | Entri: baris 2 | `subtitle` miring; `location` digabung bila ada |

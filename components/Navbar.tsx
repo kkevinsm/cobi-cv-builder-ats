@@ -1,6 +1,7 @@
 "use client";
 
-import { Download, FileText, Redo2, Undo2, Upload } from "lucide-react";
+import { Download, Redo2, Undo2, Upload } from "lucide-react";
+import { mdiFileAccountOutline } from "@mdi/js";
 import { useResumeStore } from "@/lib/store/resume-store";
 import { ResumeSwitcher } from "./ResumeSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
@@ -34,7 +35,9 @@ export function Navbar({ onDownloadPdf, onDownloadDocx, onImport, canDownload, i
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <div className="flex items-center gap-2 font-semibold text-text">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-fg">
-            <FileText className="h-4 w-4" />
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
+              <path d={mdiFileAccountOutline} />
+            </svg>
           </span>
           <span className="hidden sm:inline">Cobi</span>
         </div>

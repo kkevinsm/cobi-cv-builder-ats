@@ -741,7 +741,7 @@ function looksLikeRole(text: string): boolean {
   return ROLE_WORD_REGEX.test(text);
 }
 
-/** "Wakelabs, Founder & Developer": bila bagian kanan jelas peran dan kiri bukan, tukar. */
+/** "Studio Pixel, Founder & Developer": bila bagian kanan jelas peran dan kiri bukan, tukar. */
 function splitTitleAndOrg(rawTitle: string): { title: string; organization?: string } {
   const r = splitTitleAndOrgRaw(rawTitle);
   if (r.organization && looksLikeRole(r.organization) && !looksLikeRole(r.title)) {
@@ -767,7 +767,7 @@ function isUndatedProjectStart(lines: string[], index: number, allowLabeledNext 
   return line;
 }
 
-/** Title-case, short, no sentence end: e.g. "PT Bank Negara Indonesia (Central Jakarta)". */
+/** Title-case, short, no sentence end: e.g. "PT Bank Nusantara Raya (Central Jakarta)". */
 function looksLikeOrgLine(text: string): boolean {
   const t = text.trim();
   if (!t || t.length > 80 || /[.;:!?,]$/.test(t)) return false;

@@ -70,23 +70,23 @@ describe("parseInlineRuns", () => {
 describe("contact & filename helpers", () => {
   it("formats contact items and normalizes URLs", () => {
     const items = formatContactItems({
-      fullName: "Kevin",
+      fullName: "Rina",
       location: "Surabaya",
       phone: "+62 812",
-      email: "kevin@example.com",
-      links: [{ label: "GitHub", url: "https://github.com/kkevinsm/" }],
+      email: "rina@example.com",
+      links: [{ label: "GitHub", url: "https://github.com/rinawulandari/" }],
     });
     expect(items).toEqual([
       { text: "Surabaya" },
       { text: "+62 812" },
-      { text: "kevin@example.com", href: "mailto:kevin@example.com" },
-      { text: "github.com/kkevinsm", href: "https://github.com/kkevinsm/" },
+      { text: "rina@example.com", href: "mailto:rina@example.com" },
+      { text: "github.com/rinawulandari", href: "https://github.com/rinawulandari/" },
     ]);
   });
 
   it("generates default export filename", () => {
-    expect(getDefaultExportFilename("Kevin Safrisal Maulana", 2026)).toBe(
-      "CV_KEVIN_SAFRISAL_MAULANA_2026.pdf"
+    expect(getDefaultExportFilename("Rina Wulandari", 2026)).toBe(
+      "CV_RINA_WULANDARI_2026.pdf"
     );
   });
 });

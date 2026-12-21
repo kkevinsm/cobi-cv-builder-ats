@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { AtsPanel } from "./AtsPanel";
+import { SlidingSegment } from "./SlidingSegment";
 import type { Resume } from "@/lib/schema/resume";
 import type { PdfWorkerRequest, PdfWorkerResponse } from "@/lib/render/pdf.worker";
 
@@ -229,29 +230,15 @@ export function PreviewPane({ resume, onPdfReady, onRenderingChange, toolbar }: 
         <AtsPanel resume={resume} pageCount={pageCount} />
 
         <div className="flex items-center gap-1 rounded-lg border border-border bg-surface-2 p-0.5">
-          {(
-            [
-              ["fit", "Pas Lebar"],
-              [0.75, "75%"],
-              [1, "100%"],
-              [1.25, "125%"],
-            ] as [ZoomOption, string][]
-          ).map(([val, label]) => (
-            <button
-              key={String(val)}
-              type="button"
-              aria-pressed={zoom === val}
-              aria-label={`Zoom ${label}`}
-              onClick={() => setZoom(val)}
-              className={`rounded-md px-2 py-1 text-xs font-medium transition-colors tabular-nums ${
-                zoom === val
-                  ? "bg-primary text-primary-fg"
-                  : "text-text-muted hover:text-text"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+          <SlidingSegment<ZoomOption>
+            label="Zoom pratinjau"
+            value={zoom}
+            onChange={setZoom}
+            getAriaLabel={(v) => `Zoom ${v === "fit" ? "Pas Lebar" : `${Number(v) * 100}%`}`}
+            options={[["fit", "Pas Lebar"], [0.75, "75%"], [1, "100%"], [1.25, "125%"]]}
+            className="border-0 bg-transparent p-0"
+            buttonClassName="rounded-md"
+          />
         </div>
         </div>
       </div>

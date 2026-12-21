@@ -4,14 +4,14 @@
   "name": "Skills & Achievements Fixture",
   "updatedAt": "2026-12-19T00:00:00.000Z",
   "header": {
-    "fullName": "Kevin Safrisal Maulana",
-    "location": "Surabaya, Indonesia",
+    "fullName": "Rina Wulandari",
+    "location": "Bandung, Indonesia",
     "phone": "+62 812-0000-0000",
-    "email": "kevin@example.com",
+    "email": "rina@example.com",
     "links": [
       {
         "label": "GitHub",
-        "url": "github.com/kkevinsm"
+        "url": "github.com/rinawulandari"
       }
     ]
   },
@@ -85,7 +85,7 @@
           "id": "blk_lbl_7",
           "type": "labeledLine",
           "label": "Participant",
-          "value": "LIGA PKM VGK ITS 2024 with \"Smart Urban Drainage Monitoring Prototype\"",
+          "value": "Kompetisi Inovasi Mahasiswa 2024 with \"Smart Urban Drainage Monitoring Prototype\"",
           "bulleted": false
         }
       ]

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createResumeStore, getInitialResume } from "@/lib/store/resume-store";
 import { parseResume } from "@/lib/schema/resume";
-import kevinFixture from "@/fixtures/kevin-v13-swe.json";
+import sampleFixture from "@/fixtures/sample-resume.json";
 
 describe("ResumeStore operations", () => {
   it("adds, renames, hides, duplicates, and removes sections", () => {
@@ -32,7 +32,7 @@ describe("ResumeStore operations", () => {
   });
 
   it("reorders sections, blocks, and bullets", () => {
-    const store = createResumeStore(parseResume(kevinFixture));
+    const store = createResumeStore(parseResume(sampleFixture));
     const sections = store.getState().resume.sections;
     const firstId = sections[0].id;
     const secondId = sections[1].id;
@@ -66,7 +66,7 @@ describe("ResumeStore operations", () => {
   });
 
   it("adds custom skill category as bulleted labeledLine", () => {
-    const store = createResumeStore(parseResume(kevinFixture));
+    const store = createResumeStore(parseResume(sampleFixture));
     const skillsSection = store.getState().resume.sections.find((s) => s.id === "sec_skills");
     expect(skillsSection).toBeDefined();
     if (!skillsSection) return;

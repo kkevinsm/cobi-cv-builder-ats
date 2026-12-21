@@ -1,5 +1,5 @@
-Kevin Safrisal Maulana
-Surabaya, Indonesia | +62 812-0000-0000 | kevin@example.com | github.com/kkevinsm
+Rina Wulandari
+Bandung, Indonesia | +62 812-0000-0000 | rina@example.com | github.com/rinawulandari
 
 SKILLS, ACHIEVEMENTS & OTHER EXPERIENCE
 Hard Skills/Technical:
@@ -9,4 +9,4 @@ Hard Skills/Technical:
 Soft Skills: Collaborative, Leadership, Problem Solving, Technical Communication
 Languages: Indonesia (Native proficiency), English (Professional working proficiency)
 Achievement: 1st Winner: Final Project Showcase 2025 with an accessible web-based document analysis platform
-Participant: LIGA PKM VGK ITS 2024 with "Smart Urban Drainage Monitoring Prototype"
+Participant: Kompetisi Inovasi Mahasiswa 2024 with "Smart Urban Drainage Monitoring Prototype"

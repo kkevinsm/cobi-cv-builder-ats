@@ -117,7 +117,7 @@ export function RichTextField({ value, onChange, placeholder, ariaLabel, multili
         <div
           role="toolbar"
           aria-label="Format teks"
-          className="absolute -top-8 right-0 z-20 flex gap-0.5 rounded-md border border-border bg-surface p-0.5 shadow-md"
+          className="cobi-pop absolute -top-8 right-0 z-20 flex gap-0.5 rounded-md border border-border bg-surface p-0.5 shadow-md"
         >
           {FORMATS.map(({ cmd, label, key, Icon }) => (
             <button

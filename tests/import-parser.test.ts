@@ -118,7 +118,7 @@ describe("Heuristic CV parser", () => {
     expect(resume.header.fullName).toBe("Budi Santoso");
     expect(resume.header.email).toBe("budi.santoso@example.id");
     expect(resume.header.phone).toBe("0812-3456-7890");
-    expect(resume.header.location).toBe("Surabaya, Indonesia");
+    expect(resume.header.location).toBe("Bandung, Indonesia");
 
     expect(resume.sections.map((s) => s.title)).toEqual([
       "Profil",
@@ -147,7 +147,7 @@ describe("Heuristic CV parser", () => {
   });
 
   it("parses v13 labeledLine format preserving subheadings and bulleted flags", () => {
-    const raw = readImportFixture("cv-v13-labeled.txt");
+    const raw = readImportFixture("cv-labeled-skills.txt");
     const resume = parseResume(parseResumeText(raw));
 
     expect(resume.sections).toHaveLength(1);
@@ -296,8 +296,8 @@ describe("Heuristic CV parser", () => {
 describe("preamble summary", () => {
   it("keeps the paragraph between the contact block and the first heading as a Summary section", () => {
     const text = [
-      "KEVIN SAFRISAL MAULANA",
-      "+62 821 3260 9848 | kevin@example.com",
+      "RINA WULANDARI",
+      "+62 812 0000 1111 | rina@example.com",
       "Jakarta, Indonesia",
       "",
       "A highly motivated engineer with strong full-stack skills and a track record of shipping web applications",
@@ -307,7 +307,7 @@ describe("preamble summary", () => {
       "Intern, PT Contoh    Sep 2026 - Present",
     ].join("\n");
     const resume = parseResumeText(text);
-    expect(resume.header.fullName).toBe("KEVIN SAFRISAL MAULANA");
+    expect(resume.header.fullName).toBe("RINA WULANDARI");
     expect(resume.header.location).toBe("Jakarta, Indonesia");
     expect(resume.sections[0].title).toBe("Summary");
     expect(JSON.stringify(resume.sections[0].blocks)).toContain("highly motivated engineer");
@@ -317,14 +317,14 @@ describe("preamble summary", () => {
 describe("company line above the role line", () => {
   it("uses the preceding company line as organization instead of a bullet or paragraph", () => {
     const text = [
-      "KEVIN",
-      "kevin@example.com",
+      "RINA",
+      "rina@example.com",
       "",
       "WORK EXPERIENCE",
-      "PT Bank Negara Indonesia (Central Jakarta)",
+      "PT Bank Nusantara Raya (Central Jakarta)",
       "IT Project Manager Intern    Sep 2026 - Present",
       "Governed a 241-working-day master schedule for 8,904 test cases across the release.",
-      "PT SHARP Electronics Indonesia (Karawang, West Java)",
+      "PT Elektronik Maju Indonesia (Karawang, West Java)",
       "Production Engineering Intern    Nov 2025 - Feb 2026",
       "Developed a quality prediction system using deep learning methods.",
     ].join("\n");
@@ -332,10 +332,10 @@ describe("company line above the role line", () => {
     const entries = resume.sections[0].blocks.filter((b) => b.type === "entry");
     expect(entries).toHaveLength(2);
     const [a, b] = entries as { organization?: string; location?: string; bullets: unknown[] }[];
-    expect(a.organization).toBe("PT Bank Negara Indonesia");
+    expect(a.organization).toBe("PT Bank Nusantara Raya");
     expect(a.location).toBe("Central Jakarta");
     expect(a.bullets).toHaveLength(1);
-    expect(b.organization).toBe("PT SHARP Electronics Indonesia");
+    expect(b.organization).toBe("PT Elektronik Maju Indonesia");
     expect(b.location).toBe("Karawang, West Java");
     expect(resume.sections[0].blocks.some((x) => x.type === "paragraph")).toBe(false);
   });

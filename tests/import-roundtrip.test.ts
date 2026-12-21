@@ -7,7 +7,7 @@ import { extractPdfText } from "@/lib/import/pdf-text";
 import { extractDocxText } from "@/lib/import/docx-text";
 import { parseResumeText } from "@/lib/import/heuristic-parser";
 import { ocrImage, type CreateOcrWorkerFn } from "@/lib/import/ocr";
-import kevinFixture from "@/fixtures/kevin-v13-swe.json";
+import sampleFixture from "@/fixtures/sample-resume.json";
 
 function collectEntries(resume: ReturnType<typeof parseResume>): EntryBlock[] {
   return resume.sections.flatMap((s) =>
@@ -16,8 +16,8 @@ function collectEntries(resume: ReturnType<typeof parseResume>): EntryBlock[] {
 }
 
 describe("PDF import round-trip", () => {
-  it("renders kevin-v13-swe.json to PDF, extracts text, and parses matching fields", async () => {
-    const original = parseResume(kevinFixture);
+  it("renders sample-resume.json to PDF, extracts text, and parses matching fields", async () => {
+    const original = parseResume(sampleFixture);
     const fontsDir = path.join(process.cwd(), "public", "fonts");
     const pdfBytes = await renderResumePdfBuffer(original, fontsDir);
 
@@ -48,8 +48,8 @@ describe("PDF import round-trip", () => {
 });
 
 describe("DOCX import round-trip", () => {
-  it("builds DOCX from kevin-v13-swe.json, extracts via mammoth, and parses matching fields", async () => {
-    const original = parseResume(kevinFixture);
+  it("builds DOCX from sample-resume.json, extracts via mammoth, and parses matching fields", async () => {
+    const original = parseResume(sampleFixture);
     const blob = await buildResumeDocxBlob(original);
     const buffer = await blob.arrayBuffer();
 

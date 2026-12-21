@@ -275,7 +275,7 @@ export function SectionCard({
       </div>
 
       {!collapsed ? (
-        <div className="space-y-2.5 border-t border-border p-3">
+        <div className="cobi-rise space-y-2.5 border-t border-border p-3">
           <DndContext
             id={`cobi-blocks-${section.id}`}
             sensors={blockSensors}

@@ -299,7 +299,7 @@ export function EditorShell() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-text lg:h-screen lg:min-h-0 lg:overflow-hidden">
+    <div className="app-bg relative flex min-h-screen flex-col bg-bg text-text lg:h-screen lg:min-h-0 lg:overflow-hidden">
       <Navbar
         onDownloadPdf={handleDownloadPdf}
         onDownloadDocx={handleDownloadDocx}
@@ -346,7 +346,7 @@ export function EditorShell() {
       >
         {/* Left panel: Form */}
         <main
-          className={`cobi-left-panel flex-1 overflow-y-auto p-4 lg:h-full lg:min-h-0 lg:flex-none ${
+          className={`cobi-left-panel flex-1 overflow-y-auto p-4 lg:h-full lg:pt-[72px] lg:min-h-0 lg:flex-none ${
             mobileTab === "edit" ? "block" : "hidden lg:block"
           }`}
         >
@@ -422,12 +422,12 @@ export function EditorShell() {
               setSplitPct((p) => Math.min(65, p + 2));
             }
           }}
-          className="hidden w-1.5 shrink-0 cursor-col-resize items-center justify-center bg-border transition-colors hover:bg-primary focus-visible:bg-primary focus-visible:outline-none lg:flex"
+          className="hidden w-1.5 shrink-0 cursor-col-resize items-center justify-center bg-border transition-colors duration-200 hover:bg-primary active:bg-primary focus-visible:bg-primary focus-visible:outline-none lg:flex"
         />
 
         {/* Right panel: Preview */}
         <aside
-          className={`min-w-0 flex-1 lg:h-full lg:min-h-0 lg:min-w-[420px] ${
+          className={`min-w-0 flex-1 lg:h-full lg:min-h-0 lg:min-w-[420px] lg:pt-[68px] ${
             mobileTab === "preview" ? "block h-[calc(100vh-105px)]" : "hidden lg:block"
           }`}
         >

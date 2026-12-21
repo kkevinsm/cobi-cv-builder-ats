@@ -59,13 +59,44 @@ body {
 
 .navbar {
   position: sticky;
-  top: 0;
+  top: 8px;
   z-index: 40;
-  height: 56px;
-  background: color-mix(in oklab, var(--surface) 70%, transparent);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  height: 52px;
+  margin: 8px 12px 0;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--surface) 62%, transparent);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid color-mix(in oklab, var(--surface) 60%, var(--border));
+  box-shadow:
+    0 8px 28px -10px rgb(15 23 42 / 0.18),
+    inset 0 1px 0 color-mix(in oklab, white 55%, transparent);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.dark .navbar {
+  box-shadow:
+    0 8px 28px -10px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 color-mix(in oklab, white 10%, transparent);
+}
+
+/* Di desktop navbar melayang di atas panel, sehingga isi panel kiri tampak buram di bawah kaca. */
+@media (min-width: 1024px) {
+  .navbar {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 8px;
+    margin: 0;
+  }
+}
+
+/* Latar lembut supaya efek kaca terlihat. */
+.app-bg {
+  background-image:
+    radial-gradient(60rem 30rem at 8% -10%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 0%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 55%);
+  background-attachment: fixed;
 }
 
 @supports not (backdrop-filter: blur(1px)) {
@@ -79,6 +110,53 @@ body {
     background: var(--surface);
     backdrop-filter: none;
   }
+}
+
+/* ---------- Animasi ---------- */
+@keyframes cobi-pop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cobi-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cobi-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes cobi-spin-in {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+
+.cobi-pop,
+[role="listbox"],
+[role="menu"],
+[role="dialog"],
+[role="alertdialog"] {
+  animation: cobi-pop 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  transform-origin: top;
+}
+.cobi-rise { animation: cobi-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.cobi-fade { animation: cobi-fade 0.18s ease-out backwards; }
+.cobi-spin-in { animation: cobi-spin-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+button,
+[role="separator"] {
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.12s ease;
+}
+button:not(:disabled):active {
+  transform: scale(0.95);
+}
+button:not(:disabled):hover {
+  box-shadow: 0 1px 6px -2px rgb(15 23 42 / 0.22);
 }
 
 .tabular-nums {

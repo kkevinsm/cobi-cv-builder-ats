@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ResumeSchema, parseResume } from "@/lib/schema/resume";
-import kevinFixture from "@/fixtures/kevin-v13-swe.json";
+import sampleFixture from "@/fixtures/sample-resume.json";
 import skillsFixture from "@/fixtures/skills-achievements.json";
 
 describe("ResumeSchema", () => {
-  it("validates kevin-v13-swe fixture", () => {
-    const parsed = parseResume(kevinFixture);
+  it("validates sample-resume fixture", () => {
+    const parsed = parseResume(sampleFixture);
     expect(parsed.schemaVersion).toBe(1);
-    expect(parsed.header.fullName).toBe("Kevin Safrisal Maulana");
+    expect(parsed.header.fullName).toBe("Rina Wulandari");
     expect(parsed.sections.length).toBeGreaterThanOrEqual(4);
   });
 
@@ -21,12 +21,12 @@ describe("ResumeSchema", () => {
   });
 
   it("rejects invalid schemaVersion and out-of-range style values", () => {
-    const badVersion = { ...kevinFixture, schemaVersion: 2 };
+    const badVersion = { ...sampleFixture, schemaVersion: 2 };
     expect(ResumeSchema.safeParse(badVersion).success).toBe(false);
 
     const badBodySize = {
-      ...kevinFixture,
-      style: { ...kevinFixture.style, bodySize: 20 },
+      ...sampleFixture,
+      style: { ...sampleFixture.style, bodySize: 20 },
     };
     expect(ResumeSchema.safeParse(badBodySize).success).toBe(false);
   });

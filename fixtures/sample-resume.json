@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "id": "fixture_kevin_v13_swe",
+  "id": "fixture_sample_resume",
   "name": "SWE 2026",
   "updatedAt": "2026-12-19T00:00:00.000Z",
   "header": {
-    "fullName": "Kevin Safrisal Maulana",
+    "fullName": "Rina Wulandari",
     "headline": "Software Engineer",
-    "location": "Surabaya, Indonesia",
+    "location": "Bandung, Indonesia",
     "phone": "+62 812-0000-0000",
-    "email": "kevin.maulana@example.com",
+    "email": "rina.wulandari@example.com",
     "links": [
       {
         "label": "LinkedIn",
-        "url": "linkedin.com/in/kevin-example"
+        "url": "linkedin.com/in/rina-example"
       },
       {
         "label": "GitHub",
-        "url": "github.com/kkevinsm"
+        "url": "github.com/rinawulandari"
       }
     ]
   },
@@ -77,7 +77,7 @@
           "type": "entry",
           "title": "Frontend Developer Intern",
           "organization": "Studio Digital Karya",
-          "location": "Surabaya, Indonesia",
+          "location": "Bandung, Indonesia",
           "start": "2025-06",
           "end": "2025-12",
           "current": false,
@@ -104,8 +104,8 @@
           "id": "blk_edu_1",
           "type": "entry",
           "title": "Bachelor of Informatics",
-          "organization": "Institut Teknologi Sepuluh Nopember",
-          "location": "Surabaya, Indonesia",
+          "organization": "Institut Teknologi Nusantara",
+          "location": "Bandung, Indonesia",
           "start": "2022-08",
           "end": "",
           "current": true,
@@ -199,7 +199,7 @@
           "id": "blk_sk_7",
           "type": "labeledLine",
           "label": "Participant",
-          "value": "LIGA PKM VGK ITS 2024 with \"Smart Urban Drainage Monitoring Prototype\"",
+          "value": "Kompetisi Inovasi Mahasiswa 2024 with \"Smart Urban Drainage Monitoring Prototype\"",
           "bulleted": false
         }
       ]

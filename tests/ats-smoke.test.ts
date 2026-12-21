@@ -4,7 +4,7 @@ import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { parseResume } from "@/lib/schema/resume";
 import { FONT_METAS } from "@/lib/schema/fonts";
 import { renderResumePdfBuffer } from "@/lib/render/pdf/render-pdf";
-import kevinFixture from "@/fixtures/kevin-v13-swe.json";
+import sampleFixture from "@/fixtures/sample-resume.json";
 import skillsFixture from "@/fixtures/skills-achievements.json";
 
 type ExtractedItem = {
@@ -44,8 +44,8 @@ async function extractPdfItems(buffer: Uint8Array): Promise<ExtractedItem[]> {
 describe("ATS PDF smoke test", () => {
   const fontsDir = path.join(process.cwd(), "public", "fonts");
 
-  it("renders kevin-v13-swe.json as a lightweight text PDF passing ATS checks", async () => {
-    const resume = parseResume(kevinFixture);
+  it("renders sample-resume.json as a lightweight text PDF passing ATS checks", async () => {
+    const resume = parseResume(sampleFixture);
     const bytes = await renderResumePdfBuffer(resume, fontsDir);
 
     expect(bytes.byteLength).toBeGreaterThan(1000);
@@ -58,11 +58,11 @@ describe("ATS PDF smoke test", () => {
     expect(fullText).not.toContain("\uFFFD");
 
     // Key header & content strings appear
-    expect(fullText).toContain("Kevin Safrisal Maulana");
-    expect(fullText).toContain("kevin.maulana@example.com");
-    expect(fullText).toContain("github.com/kkevinsm");
+    expect(fullText).toContain("Rina Wulandari");
+    expect(fullText).toContain("rina.wulandari@example.com");
+    expect(fullText).toContain("github.com/rinawulandari");
     expect(fullText).toContain("Software Engineer Intern, PT Teknologi Nusantara");
-    expect(fullText).toContain("Bachelor of Informatics, Institut Teknologi Sepuluh Nopember");
+    expect(fullText).toContain("Bachelor of Informatics, Institut Teknologi Nusantara");
     expect(fullText).toContain("Programming Languages:");
 
     // Section order in extracted text matches resume.sections order
@@ -107,38 +107,38 @@ describe("ATS PDF smoke test", () => {
 
 describe("Header links", () => {
   it("shows links without https:// and keeps them clickable in the PDF", async () => {
-    const resume = parseResume(kevinFixture);
-    resume.header.email = "kevin@example.com";
+    const resume = parseResume(sampleFixture);
+    resume.header.email = "rina@example.com";
     resume.header.links = [
-      { label: "GitHub", url: "https://github.com/kkevinsm" },
-      { label: "Portfolio", url: "kevinsafrisal.web.id" },
+      { label: "GitHub", url: "https://github.com/rinawulandari" },
+      { label: "Portfolio", url: "rinawulandari.example.dev" },
     ];
     const bytes = await renderResumePdfBuffer(resume, path.join(process.cwd(), "public", "fonts"));
 
     const items = await extractPdfItems(bytes);
     const text = items.map((i) => i.str).join(" ");
-    expect(text).toContain("github.com/kkevinsm");
-    expect(text).toContain("kevinsafrisal.web.id");
+    expect(text).toContain("github.com/rinawulandari");
+    expect(text).toContain("rinawulandari.example.dev");
     expect(text).not.toContain("https://");
 
     const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes), useWorkerFetch: false }).promise;
     const annots = await (await doc.getPage(1)).getAnnotations();
     const urls = annots.map((a) => a.url).filter(Boolean);
-    expect(urls).toContain("https://github.com/kkevinsm");
+    expect(urls).toContain("https://github.com/rinawulandari");
     // pdf.js appends "/" to a bare-domain URL
-    expect(urls).toContain("https://kevinsafrisal.web.id/");
-    expect(urls).toContain("mailto:kevin@example.com");
+    expect(urls).toContain("https://rinawulandari.example.dev/");
+    expect(urls).toContain("mailto:rina@example.com");
   });
 });
 
 describe("Bundled fonts", () => {
   for (const meta of Object.values(FONT_METAS)) {
     it(`renders ${meta.uiName} with extractable text and a small file`, async () => {
-      const resume = parseResume(kevinFixture);
+      const resume = parseResume(sampleFixture);
       resume.style.font = meta.id;
       const bytes = await renderResumePdfBuffer(resume, path.join(process.cwd(), "public", "fonts"));
       const text = (await extractPdfItems(bytes)).map((i) => i.str).join(" ");
-      expect(text).toContain("Kevin Safrisal Maulana");
+      expect(text).toContain("Rina Wulandari");
       expect(text).not.toContain("\uFFFD");
       expect(bytes.byteLength).toBeLessThan(200 * 1024);
     });
@@ -147,20 +147,20 @@ describe("Bundled fonts", () => {
 
 describe("Header spacing", () => {
   it("keeps the name line clear of the contact line", async () => {
-    const resume = parseResume(kevinFixture);
+    const resume = parseResume(sampleFixture);
     resume.header.headline = undefined;
-    resume.header.fullName = "KEVIN SAFRISAL MAULANA";
+    resume.header.fullName = "RINA WULANDARI";
     const bytes = await renderResumePdfBuffer(resume, path.join(process.cwd(), "public", "fonts"));
     const lines = (await extractPdfItems(bytes)).filter((i) => i.page === 1);
-    const nameY = lines.find((i) => i.str.includes("KEVIN SAFRISAL"))!.y;
+    const nameY = lines.find((i) => i.str.includes("RINA WULANDARI"))!.y;
     const next = Math.max(...lines.filter((i) => i.y < nameY - 1).map((i) => i.y));
     expect(nameY - next).toBeGreaterThanOrEqual(resume.style.nameSize);
   });
 
   it("grows section spacing when sectionGap increases", async () => {
     const fonts = path.join(process.cwd(), "public", "fonts");
-    const tight = parseResume(kevinFixture);
-    const loose = parseResume(kevinFixture);
+    const tight = parseResume(sampleFixture);
+    const loose = parseResume(sampleFixture);
     tight.style.sectionGap = 0.3;
     loose.style.sectionGap = 1.5;
     const y = async (r: typeof tight) =>
@@ -171,7 +171,7 @@ describe("Header spacing", () => {
 
 describe("Calibri", () => {
   it("menyematkan Calibri asli, bukan pengganti", async () => {
-    const resume = parseResume(kevinFixture);
+    const resume = parseResume(sampleFixture);
     resume.style.font = "calibri";
     const bytes = await renderResumePdfBuffer(resume, path.join(process.cwd(), "public", "fonts"));
     const raw = Buffer.from(bytes).toString("latin1");

@@ -1,5 +1,5 @@
 Budi Santoso
-Surabaya, Indonesia • 0812-3456-7890 • budi.santoso@example.id • github.com/budisantoso
+Bandung, Indonesia • 0812-3456-7890 • budi.santoso@example.id • github.com/budisantoso
 
 PROFIL
 Lulusan Teknik Informatika yang berfokus pada pengembangan backend dan infrastruktur cloud.
@@ -14,7 +14,7 @@ Asisten Laboratorium, Lab Jaringan Komputer Agu 2023 - Nov 2023
 * Menyusun modul evaluasi otomatis berbasis Linux.
 
 PENDIDIKAN
-S1 Teknik Informatika, Institut Teknologi Sepuluh Nopember 2019 - 2023
+S1 Teknik Informatika, Institut Teknologi Nusantara 2019 - 2023
 IPK: 3.79 / 4.00
 
 ORGANISASI
