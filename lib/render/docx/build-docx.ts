@@ -39,11 +39,11 @@ export async function buildResumeDocxBlob(resume: Resume): Promise<Blob> {
   const tw = (em: number) => Math.round(em * style.bodySize * 20); // em of body size -> twips
   const align = style.align === "justify" ? AlignmentType.JUSTIFIED : AlignmentType.LEFT;
 
-  const run = (text: string, o: { bold?: boolean; italics?: boolean; size?: number } = {}) =>
-    new TextRun({ text, bold: o.bold, italics: o.italics, size: o.size });
+  const run = (text: string, o: { bold?: boolean; italics?: boolean; underline?: boolean; size?: number } = {}) =>
+    new TextRun({ text, bold: o.bold, italics: o.italics, underline: o.underline ? {} : undefined, size: o.size });
 
   const inline = (text: string, extra: { bold?: boolean } = {}): TextRun[] =>
-    parseInlineRuns(text).map((r) => run(r.text, { bold: r.bold || extra.bold, italics: r.italic }));
+    parseInlineRuns(text).map((r) => run(r.text, { bold: r.bold || extra.bold, italics: r.italic, underline: r.underline }));
 
   const bullet = (children: ParagraphChild[], keepNext = false) =>
     new Paragraph({

@@ -40,7 +40,7 @@ export function HeaderForm() {
               type="text"
               value={header.fullName}
               onChange={(e) => updateHeader({ fullName: e.target.value })}
-              placeholder="Kevin Safrisal Maulana"
+              placeholder="Rina Wulandari"
               className="w-full rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-sm text-text focus:border-primary focus:bg-surface focus:outline-none"
             />
           </div>
@@ -98,7 +98,7 @@ export function HeaderForm() {
               type="text"
               value={header.location ?? ""}
               onChange={(e) => updateHeader({ location: e.target.value })}
-              placeholder="Surabaya, Indonesia"
+              placeholder="Bandung, Indonesia"
               className="w-full rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-sm text-text focus:border-primary focus:bg-surface focus:outline-none"
             />
           </div>

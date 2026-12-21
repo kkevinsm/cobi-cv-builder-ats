@@ -20,7 +20,6 @@ import {
   clearAllResumesFromIndexedDb,
   saveResumeToIndexedDb,
 } from "@/lib/store/indexeddb";
-import kevinFixture from "@/fixtures/kevin-v13-swe.json";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -33,8 +32,22 @@ export type ResumeMeta = {
 const MAX_HISTORY = 100;
 const TYPING_COALESCE_MS = 600;
 
+/**
+ * Pengunjung baru selalu mulai dari CV kosong. Id dibuat deterministik supaya HTML dari server dan klien
+ * sama (id acak menyebabkan hydration mismatch); setelah hidrasi, CV baru memakai id acak biasa.
+ */
 export function getInitialResume(): Resume {
-  return ResumeSchema.parse(kevinFixture);
+  let n = 0;
+  const stabilize = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(stabilize);
+    if (v && typeof v === "object") {
+      return Object.fromEntries(
+        Object.entries(v).map(([k, val]) => [k, k === "id" && typeof val === "string" ? `init_${n++}` : stabilize(val)])
+      );
+    }
+    return v;
+  };
+  return { ...(stabilize(createEmptyResume()) as Resume), updatedAt: "1970-01-01T00:00:00.000Z" };
 }
 
 export function createEmptyResume(name?: string): Resume {
@@ -349,7 +362,7 @@ export function createResumeStore(initialResume?: Resume) {
 
       hydrateResumes: (loadedResumes, activeId) => {
         resetHistory();
-        const validList = loadedResumes.length > 0 ? loadedResumes : [getInitialResume()];
+        const validList = loadedResumes.length > 0 ? loadedResumes : [createEmptyResume()];
         const byId: Record<string, Resume> = {};
         const metas: ResumeMeta[] = [];
         for (const r of validList) {
@@ -391,7 +404,7 @@ export function createResumeStore(initialResume?: Resume) {
       },
 
       resetToDefault: () => {
-        applyResumeEdit(touchResume(getInitialResume()), null);
+        applyResumeEdit(touchResume(createEmptyResume()), null);
       },
 
       createResume: (name) => {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createResumeStore } from "@/lib/store/resume-store";
+import { createResumeStore, getInitialResume } from "@/lib/store/resume-store";
+import { parseResume } from "@/lib/schema/resume";
+import kevinFixture from "@/fixtures/kevin-v13-swe.json";
 
 describe("ResumeStore operations", () => {
   it("adds, renames, hides, duplicates, and removes sections", () => {
@@ -30,7 +32,7 @@ describe("ResumeStore operations", () => {
   });
 
   it("reorders sections, blocks, and bullets", () => {
-    const store = createResumeStore();
+    const store = createResumeStore(parseResume(kevinFixture));
     const sections = store.getState().resume.sections;
     const firstId = sections[0].id;
     const secondId = sections[1].id;
@@ -64,7 +66,7 @@ describe("ResumeStore operations", () => {
   });
 
   it("adds custom skill category as bulleted labeledLine", () => {
-    const store = createResumeStore();
+    const store = createResumeStore(parseResume(kevinFixture));
     const skillsSection = store.getState().resume.sections.find((s) => s.id === "sec_skills");
     expect(skillsSection).toBeDefined();
     if (!skillsSection) return;
@@ -99,5 +101,15 @@ describe("ResumeStore operations", () => {
     expect(store.getState().resume.id).toBe("res_imported_1");
     expect(store.getState().resume.header.fullName).toBe("Dewi Lestari");
     expect(store.getState().saveStatus).toBe("saving");
+  });
+});
+
+describe("initial state", () => {
+  it("starts empty, with no personal data", () => {
+    const r = getInitialResume();
+    expect(r.header.fullName).toBe("");
+    expect(r.header.email).toBe("");
+    expect(JSON.stringify(r)).not.toMatch(/kevin|safrisal|wakelabs/i);
+    expect(getInitialResume().id).toBe(r.id); // stabil untuk SSR
   });
 });

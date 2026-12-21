@@ -114,28 +114,8 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
   {
     id: "skills",
     label: "Skills",
-    defaultTitle: "Skills, Achievements & Other Experience",
-    createBlocks: () => [
-      {
-        id: createId("blk"),
-        type: "subheading",
-        text: "Hard Skills/Technical:",
-      },
-      {
-        id: createId("blk"),
-        type: "labeledLine",
-        label: "Programming Languages",
-        value: "",
-        bulleted: true,
-      },
-      {
-        id: createId("blk"),
-        type: "labeledLine",
-        label: "Frameworks & Libraries",
-        value: "",
-        bulleted: true,
-      },
-    ],
+    defaultTitle: "Skills",
+    createBlocks: () => [],
   },
   {
     id: "organisations",

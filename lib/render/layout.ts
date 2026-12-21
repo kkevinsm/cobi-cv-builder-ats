@@ -4,6 +4,7 @@ export type InlineRun = {
   text: string;
   bold: boolean;
   italic: boolean;
+  underline: boolean;
 };
 
 const MONTHS_SHORT_EN = [
@@ -181,48 +182,67 @@ export function formatEntrySubtitle(subtitle?: string, location?: string): strin
   return sub || loc || "";
 }
 
-/**
- * Parses minimal inline Markdown (**bold**, *italic*, ***bold italic***).
- * Unmatched markers are preserved as literal text.
- */
-export function parseInlineRuns(input: string): InlineRun[] {
-  if (!input) return [];
+// Penanda tersimpan: **tebal**, *miring*, ***tebal miring***, __garis bawah__; garis miring terbalik di depan * _ atau garis miring itu sendiri = karakter biasa.
+// Pengguna tidak pernah melihat penanda ini: editor teks kaya (RichTextField) membaca dan menulisnya.
+const ESCAPABLE = ["*", "_", "\\"];
+const ESC_CHARS = ["\uE000", "\uE001", "\uE002"];
+const unescapeText = (t: string) => t.replace(/[\uE000-\uE002]/g, (c) => ESCAPABLE[c.charCodeAt(0) - 0xe000]);
 
+function parseBoldItalic(input: string, underline: boolean): InlineRun[] {
   const runs: InlineRun[] = [];
   const tokenRegex = /(\*\*\*[^*]+?\*\*\*|\*\*[^*]+?\*\*|\*[^*]+?\*)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
+  const push = (text: string, bold: boolean, italic: boolean) => {
+    if (text) runs.push({ text: unescapeText(text), bold, italic, underline });
+  };
 
   while ((match = tokenRegex.exec(input)) !== null) {
-    if (match.index > lastIndex) {
-      runs.push({
-        text: input.slice(lastIndex, match.index),
-        bold: false,
-        italic: false,
-      });
-    }
-
+    push(input.slice(lastIndex, match.index), false, false);
     const token = match[0];
-    if (token.startsWith("***") && token.endsWith("***")) {
-      runs.push({ text: token.slice(3, -3), bold: true, italic: true });
-    } else if (token.startsWith("**") && token.endsWith("**")) {
-      runs.push({ text: token.slice(2, -2), bold: true, italic: false });
-    } else if (token.startsWith("*") && token.endsWith("*")) {
-      runs.push({ text: token.slice(1, -1), bold: false, italic: true });
-    }
-
+    if (token.startsWith("***")) push(token.slice(3, -3), true, true);
+    else if (token.startsWith("**")) push(token.slice(2, -2), true, false);
+    else push(token.slice(1, -1), false, true);
     lastIndex = match.index + token.length;
   }
-
-  if (lastIndex < input.length) {
-    runs.push({
-      text: input.slice(lastIndex),
-      bold: false,
-      italic: false,
-    });
-  }
-
+  push(input.slice(lastIndex), false, false);
   return runs;
+}
+
+/** Membaca penanda inline. Penanda yang tidak berpasangan tetap menjadi teks biasa. */
+export function parseInlineRuns(input: string): InlineRun[] {
+  if (!input) return [];
+  const escaped = input.replace(/\\([*_\\])/g, (_m, c: string) => ESC_CHARS[ESCAPABLE.indexOf(c)]);
+
+  const runs: InlineRun[] = [];
+  const underlineRegex = /__(.+?)__/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = underlineRegex.exec(escaped)) !== null) {
+    runs.push(...parseBoldItalic(escaped.slice(last, m.index), false));
+    runs.push(...parseBoldItalic(m[1], true));
+    last = m.index + m[0].length;
+  }
+  runs.push(...parseBoldItalic(escaped.slice(last), false));
+  return runs;
+}
+
+/** Kebalikan parseInlineRuns: run berformat -> string tersimpan. */
+export function serializeInlineRuns(runs: InlineRun[]): string {
+  return runs
+    .filter((r) => r.text)
+    .map((r) => {
+      let t = r.text.replace(/([*_\\])/g, "\\$1");
+      const mark = r.bold && r.italic ? "***" : r.bold ? "**" : r.italic ? "*" : "";
+      // penanda tidak boleh menempel pada spasi di tepi, agar tetap terbaca sebagai pasangan
+      const lead = /^\s*/.exec(t)![0];
+      const trail = /\s*$/.exec(t.slice(lead.length))![0];
+      const core = t.slice(lead.length, t.length - trail.length);
+      if (!core) return t;
+      t = `${lead}${mark}${core}${mark}${trail}`;
+      return r.underline ? `${lead}__${t.trim()}__${trail}` : t;
+    })
+    .join("");
 }
 
 export function getDefaultExportFilename(

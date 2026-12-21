@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react";
 import type { Block } from "@/lib/schema/resume";
 import { useResumeStore } from "@/lib/store/resume-store";
 import { EntryForm } from "./EntryForm";
+import { RichTextField } from "./RichTextField";
 
 const BLOCK_TYPE_LABELS: Record<Block["type"], string> = {
   entry: "Entri",
@@ -91,30 +92,25 @@ export function BlockEditor({ sectionId, block, index, total }: BlockEditorProps
       </div>
 
       {block.type === "paragraph" ? (
-        <textarea
-          rows={3}
+        <RichTextField
+          multiline
           value={block.text}
-          onChange={(e) =>
-            updateBlock(sectionId, block.id, (prev) =>
-              prev.type === "paragraph" ? { ...prev, text: e.target.value } : prev
-            )
+          onChange={(text) =>
+            updateBlock(sectionId, block.id, (prev) => (prev.type === "paragraph" ? { ...prev, text } : prev))
           }
-          placeholder="Tulis paragraf ringkasan (**tebal**, *miring*)..."
-          className="w-full rounded-lg border border-border bg-surface-2 px-2.5 py-1.5 text-sm text-text focus:border-primary focus:bg-surface focus:outline-none"
+          placeholder="Tulis paragraf ringkasan..."
+          ariaLabel="Paragraf"
         />
       ) : null}
 
       {block.type === "bullet" ? (
-        <input
-          type="text"
+        <RichTextField
           value={block.text}
-          onChange={(e) =>
-            updateBlock(sectionId, block.id, (prev) =>
-              prev.type === "bullet" ? { ...prev, text: e.target.value } : prev
-            )
+          onChange={(text) =>
+            updateBlock(sectionId, block.id, (prev) => (prev.type === "bullet" ? { ...prev, text } : prev))
           }
-          placeholder="Isi poin bullet (**tebal**, *miring*)..."
-          className="w-full rounded-lg border border-border bg-surface-2 px-2.5 py-1.5 text-sm text-text focus:border-primary focus:bg-surface focus:outline-none"
+          placeholder="Isi poin bullet..."
+          ariaLabel="Poin bullet"
         />
       ) : null}
 

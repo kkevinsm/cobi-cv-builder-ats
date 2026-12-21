@@ -5,6 +5,7 @@ import {
   formatYearMonth,
   getDefaultExportFilename,
   parseInlineRuns,
+  serializeInlineRuns,
 } from "@/lib/render/layout";
 
 describe("formatYearMonth & formatDateRange", () => {
@@ -35,23 +36,34 @@ describe("formatYearMonth & formatDateRange", () => {
 });
 
 describe("parseInlineRuns", () => {
+  const r = (text: string, f: Partial<{ bold: boolean; italic: boolean; underline: boolean }> = {}) => ({
+    text, bold: false, italic: false, underline: false, ...f,
+  });
+
   it("parses bold, italic, and bold-italic runs", () => {
-    const runs = parseInlineRuns("Built **Next.js** and *TypeScript* with ***strict*** mode");
-    expect(runs).toEqual([
-      { text: "Built ", bold: false, italic: false },
-      { text: "Next.js", bold: true, italic: false },
-      { text: " and ", bold: false, italic: false },
-      { text: "TypeScript", bold: false, italic: true },
-      { text: " with ", bold: false, italic: false },
-      { text: "strict", bold: true, italic: true },
-      { text: " mode", bold: false, italic: false },
+    expect(parseInlineRuns("Built **Next.js** and *TypeScript* with ***strict*** mode")).toEqual([
+      r("Built "), r("Next.js", { bold: true }), r(" and "), r("TypeScript", { italic: true }),
+      r(" with "), r("strict", { bold: true, italic: true }), r(" mode"),
     ]);
   });
 
   it("preserves plain text without markers", () => {
-    expect(parseInlineRuns("Plain text")).toEqual([
-      { text: "Plain text", bold: false, italic: false },
+    expect(parseInlineRuns("Plain text")).toEqual([r("Plain text")]);
+  });
+
+  it("parses underline, also combined with bold", () => {
+    expect(parseInlineRuns("a __under__ and __**both**__")).toEqual([
+      r("a "), r("under", { underline: true }), r(" and "), r("both", { bold: true, underline: true }),
     ]);
+  });
+
+  it("round-trips formatted runs, including literal * _ and backslash", () => {
+    const runs = [
+      r("5 * 3 = 15, snake_case "), r("tebal", { bold: true }), r(" "), r("miring", { italic: true }),
+      r(" "), r("garis", { underline: true }), r(" "), r("semua", { bold: true, italic: true, underline: true }),
+      r(" path\\x"),
+    ];
+    expect(parseInlineRuns(serializeInlineRuns(runs))).toEqual(runs);
   });
 });
 

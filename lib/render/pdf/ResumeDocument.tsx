@@ -21,11 +21,11 @@ function renderInlineText(text: string) {
   return runs.map((run, idx) => {
     const fontWeight = run.bold ? 700 : 400;
     const fontStyle = run.italic ? "italic" : "normal";
-    if (!run.bold && !run.italic) {
+    if (!run.bold && !run.italic && !run.underline) {
       return <React.Fragment key={idx}>{run.text}</React.Fragment>;
     }
     return (
-      <Text key={idx} style={{ fontWeight, fontStyle }}>
+      <Text key={idx} style={{ fontWeight, fontStyle, ...(run.underline ? { textDecoration: "underline" as const } : {}) }}>
         {run.text}
       </Text>
     );

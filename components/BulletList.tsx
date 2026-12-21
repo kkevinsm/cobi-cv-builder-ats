@@ -21,6 +21,7 @@ import { GripVertical, Plus, Trash2 } from "lucide-react";
 import type { EntryBullet } from "@/lib/schema/resume";
 import { useResumeStore } from "@/lib/store/resume-store";
 import { createIndonesianAnnouncements } from "@/lib/dnd/announcements";
+import { RichTextField } from "./RichTextField";
 
 type SortableBulletRowProps = {
   bullet: EntryBullet;
@@ -29,7 +30,7 @@ type SortableBulletRowProps = {
   onEnter: () => void;
   onBackspaceEmpty: () => void;
   onRemove: () => void;
-  registerInput: (id: string, el: HTMLInputElement | null) => void;
+  registerInput: (id: string, el: HTMLElement | null) => void;
 };
 
 function SortableBulletRow({
@@ -70,11 +71,11 @@ function SortableBulletRow({
 
       <span className="text-xs text-text-muted select-none">•</span>
 
-      <input
-        ref={(el) => registerInput(bullet.id, el)}
-        type="text"
+      <RichTextField
+        className="flex-1"
+        fieldRef={(el) => registerInput(bullet.id, el)}
         value={bullet.text}
-        onChange={(e) => onUpdate(e.target.value)}
+        onChange={onUpdate}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault();
@@ -84,9 +85,8 @@ function SortableBulletRow({
             onBackspaceEmpty();
           }
         }}
-        placeholder="Tulis pencapaian atau tugas (**tebal**, *miring*)"
-        aria-label={`Bullet ${index + 1}`}
-        className="min-w-0 flex-1 rounded-md border border-border bg-surface-2 px-2.5 py-1 text-sm text-text focus:border-primary focus:bg-surface focus:outline-none"
+        placeholder="Tulis pencapaian atau tugas"
+        ariaLabel={`Bullet ${index + 1}`}
       />
 
       <button
@@ -113,14 +113,14 @@ export function BulletList({ sectionId, blockId, bullets }: BulletListProps) {
   const removeEntryBullet = useResumeStore((s) => s.removeEntryBullet);
   const reorderEntryBullets = useResumeStore((s) => s.reorderEntryBullets);
 
-  const inputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
+  const inputRefs = useRef<Map<string, HTMLElement>>(new Map());
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
-  const registerInput = (id: string, el: HTMLInputElement | null) => {
+  const registerInput = (id: string, el: HTMLElement | null) => {
     if (el) {
       inputRefs.current.set(id, el);
     } else {
